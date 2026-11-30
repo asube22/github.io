@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Ğ“à“úŸ•ñƒAƒVƒXƒ^ƒ“ƒg</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <title>ç¤¾å†…æ—¥æ¬¡å ±å‘Šã‚¢ã‚·ã‚¹ã‚¿ãƒ³ãƒˆ</title>
   <style>
     :root {
       --primary: #1a73e8;
@@ -27,7 +26,7 @@
       justify-content: center;
     }
 
-    /* 1. ƒƒOƒCƒ“‰æ–Ê */
+    /* 1. ãƒ­ã‚°ã‚¤ãƒ³ç”»é¢ */
     #login-screen {
       width: 100%;
       max-width: 480px;
@@ -53,10 +52,41 @@
       margin-bottom: 20px;
     }
     #login-screen h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 10px; }
-    #login-screen p { font-size: 0.9rem; color: var(--text-sub); line-height: 1.6; margin-bottom: 28px; }
+    #login-screen p { font-size: 0.9rem; color: var(--text-sub); line-height: 1.6; margin-bottom: 24px; }
+    .auth-box { width: 100%; max-width: 320px; }
+    .auth-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 16px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .auth-input:focus { border-color: var(--primary); }
+    .auth-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .auth-btn:disabled { background: #93c5fd; cursor: not-allowed; }
+    .back-link {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      text-decoration: underline;
+      cursor: pointer;
+    }
     #login-error { color: #d93025; font-size: 0.85rem; margin-top: 16px; display: none; }
 
-    /* 2. ƒ`ƒƒƒbƒg‰æ–Ê‘S‘Ì */
+    /* 2. ãƒãƒ£ãƒƒãƒˆç”»é¢å…¨ä½“ */
     #chat-screen {
       display: none;
       flex-direction: column;
@@ -67,7 +97,7 @@
       box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
     }
 
-    /* ƒwƒbƒ_[ */
+    /* ãƒ˜ãƒƒãƒ€ãƒ¼ */
     header {
       background: #ffffff;
       border-bottom: 1px solid #e5e7eb;
@@ -101,7 +131,7 @@
       color: var(--primary);
     }
 
-    /* ƒƒbƒZ[ƒWƒGƒŠƒA */
+    /* ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¨ãƒªã‚¢ */
     #chat-box {
       flex: 1;
       overflow-y: auto;
@@ -137,7 +167,7 @@
     .bot .msg-bubble strong { font-weight: 700; color: #111827; }
     .msg-time { font-size: 0.68rem; color: var(--text-sub); margin-top: 4px; padding: 0 4px; }
 
-    /* ƒ[ƒfƒBƒ“ƒO */
+    /* ãƒ­ãƒ¼ãƒ‡ã‚£ãƒ³ã‚° */
     .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
     .typing span {
       width: 7px; height: 7px; background: #9ca3af; border-radius: 50%;
@@ -150,7 +180,7 @@
       40% { transform: scale(1); }
     }
 
-    /* ƒNƒCƒbƒN¿–âƒ`ƒbƒv */
+    /* ã‚¯ã‚¤ãƒƒã‚¯è³ªå•ãƒãƒƒãƒ— */
     #quick-chips {
       display: flex; gap: 8px; overflow-x: auto; padding: 8px 14px;
       background: var(--bg-chat); scrollbar-width: none;
@@ -163,7 +193,7 @@
     }
     .chip:active { background: #e8f0fe; }
 
-    /* ‰º•”“ü—ÍƒGƒŠƒA */
+    /* ä¸‹éƒ¨å…¥åŠ›ã‚¨ãƒªã‚¢ */
     #input-area {
       background: #ffffff;
       border-top: 1px solid #e5e7eb;
@@ -200,108 +230,193 @@
 </head>
 <body>
 
-  <!-- 1. ƒƒOƒCƒ“‰æ–Ê -->
+  <!-- 1. ãƒ­ã‚°ã‚¤ãƒ³ç”»é¢ï¼ˆãƒ¡ãƒ¼ãƒ«ãƒ¯ãƒ³ã‚¿ã‚¤ãƒ èªè¨¼æ–¹å¼ï¼‰ -->
   <div id="login-screen">
-    <div class="app-icon">??</div>
-    <h1>Ğ“à“úŸ•ñƒAƒVƒXƒ^ƒ“ƒg</h1>
-    <p>Drive“à‚Ì“úŸ•ñ‘‚©‚ç•K—v‚Èî•ñ‚ğŒŸõE—v–ñ‚µ‚Ü‚·B<br>Ğ“àGoogleƒAƒJƒEƒ“ƒg‚ÅƒƒOƒCƒ“‚µ‚Ä‚­‚¾‚³‚¢B</p>
-    
-    <!-- ¥ •K‚¸ƒNƒ‰ƒCƒAƒ“ƒgID‚ÆƒhƒƒCƒ“‚ğ‘‚«Š·‚¦‚Ä‚­‚¾‚³‚¢ -->
-    <div id="g_id_onload"
-         data-client_id="‚ ‚È‚½‚ÌƒNƒ‰ƒCƒAƒ“ƒgID.apps.googleusercontent.com"
-         data-hd="your-company.com"
-         data-auto_prompt="false"
-         data-callback="handleCredentialResponse">
+    <div class="app-icon">ğŸ“‹</div>
+    <h1>ç¤¾å†…æ—¥æ¬¡å ±å‘Šã‚¢ã‚·ã‚¹ã‚¿ãƒ³ãƒˆ</h1>
+    <p>Driveå†…ã®æ—¥æ¬¡å ±å‘Šæ›¸ã‚’æ¤œç´¢ãƒ»è¦ç´„ã—ã¾ã™ã€‚<br>ç¤¾å†…ãƒ¡ãƒ¼ãƒ«ã‚¢ãƒ‰ãƒ¬ã‚¹ã§èªè¨¼ã‚’è¡Œã£ã¦ãã ã•ã„ã€‚</p>
+
+    <!-- ã‚¹ãƒ†ãƒƒãƒ—1ï¼šãƒ¡ãƒ¼ãƒ«ã‚¢ãƒ‰ãƒ¬ã‚¹å…¥åŠ› -->
+    <div id="step-email" class="auth-box">
+      <input type="email" id="login-email" class="auth-input" placeholder="yamada@your-company.com"
+             onkeypress="if(event.key==='Enter') requestOtp()">
+      <button onclick="requestOtp()" id="btn-send-otp" class="auth-btn">èªè¨¼ã‚³ãƒ¼ãƒ‰ã‚’é€ä¿¡</button>
     </div>
-    <div class="g_id_signin" data-type="standard" data-size="large" data-shape="pill"></div>
+
+    <!-- ã‚¹ãƒ†ãƒƒãƒ—2ï¼š6æ¡ã‚³ãƒ¼ãƒ‰å…¥åŠ› -->
+    <div id="step-code" class="auth-box" style="display:none;">
+      <p style="font-size:0.85rem; margin-bottom:12px;">ãƒ¡ãƒ¼ãƒ«ã«å±Šã„ãŸ6æ¡ã®èªè¨¼ã‚³ãƒ¼ãƒ‰ã‚’å…¥åŠ›ã—ã¦ãã ã•ã„ã€‚</p>
+      <input type="text" id="login-code" class="auth-input" inputmode="numeric" maxlength="6" placeholder="123456"
+             style="font-size:20px; text-align:center; letter-spacing:4px;"
+             onkeypress="if(event.key==='Enter') verifyOtp()">
+      <button onclick="verifyOtp()" id="btn-verify-otp" class="auth-btn">ãƒ­ã‚°ã‚¤ãƒ³</button>
+      <span class="back-link" onclick="resetLoginStep()">ãƒ¡ãƒ¼ãƒ«ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚’å†å…¥åŠ›ã™ã‚‹</span>
+    </div>
+
     <div id="login-error"></div>
   </div>
 
-  <!-- 2. ƒ`ƒƒƒbƒg‰æ–Ê -->
+  <!-- 2. ãƒãƒ£ãƒƒãƒˆç”»é¢ -->
   <div id="chat-screen">
     <header>
       <div class="header-left">
-        <h2>“úŸ•ñƒ{ƒbƒg</h2>
-        <span id="user-display">ƒƒOƒCƒ“’†...</span>
+        <h2>æ—¥æ¬¡å ±å‘Šãƒœãƒƒãƒˆ</h2>
+        <span id="user-display">ãƒ­ã‚°ã‚¤ãƒ³ä¸­...</span>
       </div>
       <div class="header-right">
-        <button id="tts-toggle" class="pill-btn" onclick="toggleTTS()">?? “Ç‚İã‚°OFF</button>
-        <button class="pill-btn" onclick="logout()">ƒƒOƒAƒEƒg</button>
+        <button id="tts-toggle" class="pill-btn" onclick="toggleTTS()">ğŸ”‡ èª­ã¿ä¸Šã’OFF</button>
+        <button class="pill-btn" onclick="logout()">ãƒ­ã‚°ã‚¢ã‚¦ãƒˆ</button>
       </div>
     </header>
 
     <div id="chat-box"></div>
 
     <div id="quick-chips">
-      <button class="chip" onclick="sendQuick('’¼‹ß‚Ìƒgƒ‰ƒuƒ‹‚â‰Û‘è•ñ‚ğ‚Ü‚Æ‚ß‚Ä')">’¼‹ß‚Ì‰Û‘èEƒgƒ‰ƒuƒ‹</button>
-      <button class="chip" onclick="sendQuick('¡T‚Ìå‚Èi’»ó‹µ‚ğ‹³‚¦‚Ä')">¡T‚Ìå‚Èi’»</button>
-      <button class="chip" onclick="sendQuick('ˆø‚«Œp‚¬–€‚ª‚ ‚é•ñ‚ğƒsƒbƒNƒAƒbƒv‚µ‚Ä')">ˆø‚«Œp‚¬–€‚ÌŠm”F</button>
+      <button class="chip" onclick="sendQuick('ç›´è¿‘ã®ãƒˆãƒ©ãƒ–ãƒ«ã‚„èª²é¡Œå ±å‘Šã‚’ã¾ã¨ã‚ã¦')">ç›´è¿‘ã®èª²é¡Œãƒ»ãƒˆãƒ©ãƒ–ãƒ«</button>
+      <button class="chip" onclick="sendQuick('ä»Šé€±ã®ä¸»ãªé€²æ—çŠ¶æ³ã‚’æ•™ãˆã¦')">ä»Šé€±ã®ä¸»ãªé€²æ—</button>
+      <button class="chip" onclick="sendQuick('å¼•ãç¶™ãäº‹é …ãŒã‚ã‚‹å ±å‘Šã‚’ãƒ”ãƒƒã‚¯ã‚¢ãƒƒãƒ—ã—ã¦')">å¼•ãç¶™ãäº‹é …ã®ç¢ºèª</button>
     </div>
 
     <div id="input-area">
-      <button id="mic-btn" class="circle-btn" onclick="toggleVoiceInput()" title="‰¹º“ü—Í">??</button>
-      <textarea id="msg-input" rows="1" placeholder="¿–â‚ğ“ü—Í..." oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
-      <button id="send-btn" class="circle-btn" onclick="sendMessage()" title="‘—M">?</button>
+      <button id="mic-btn" class="circle-btn" onclick="toggleVoiceInput()" title="éŸ³å£°å…¥åŠ›">ğŸ¤</button>
+      <textarea id="msg-input" rows="1" placeholder="è³ªå•ã‚’å…¥åŠ›..." oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
+      <button id="send-btn" class="circle-btn" onclick="sendMessage()" title="é€ä¿¡">â¤</button>
     </div>
   </div>
 
   <script>
-    // ¥ •K‚¸‘‚«Š·‚¦‚Ä‚­‚¾‚³‚¢
-    const GAS_API_URL = "https://script.google.com/macros/s/‚ ‚È‚½‚ÌGAS_ID/exec";
+    // â–¼ å¿…ãšæ›¸ãæ›ãˆã¦ãã ã•ã„
+    const GAS_API_URL = "https://script.google.com/macros/s/ã‚ãªãŸã®GAS_ID/exec";
     const ALLOWED_DOMAIN = "your-company.com";
 
-    let userIdToken = "";
+    let userSessionToken = "";
     let isTTSEnabled = false;
     let recognition = null;
     let isRecording = false;
 
-    // 1. GoogleƒƒOƒCƒ“EƒƒOƒAƒEƒgˆ—
-    function handleCredentialResponse(response) {
-      const token = response.credential;
-      const payload = parseJwt(token);
+    // 1. èµ·å‹•æ™‚ã®è‡ªå‹•ãƒ­ã‚°ã‚¤ãƒ³ç¢ºèªï¼†ãƒ¡ãƒ¼ãƒ«èªè¨¼å‡¦ç†
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedToken = localStorage.getItem("chat_session_token");
+      const savedName = localStorage.getItem("chat_user_name");
+      if (savedToken) {
+        userSessionToken = savedToken;
+        enterChatScreen(savedName || "ç¤¾å†…ãƒ¦ãƒ¼ã‚¶ãƒ¼");
+      }
+    });
 
-      if (!payload || (payload.hd !== ALLOWED_DOMAIN && !payload.email.endsWith("@" + ALLOWED_DOMAIN))) {
-        const errEl = document.getElementById("login-error");
-        errEl.textContent = `Ğ“àƒAƒJƒEƒ“ƒgi@${ALLOWED_DOMAIN}j‚ÅƒƒOƒCƒ“‚µ‚Ä‚­‚¾‚³‚¢B`;
+    async function requestOtp() {
+      const email = document.getElementById("login-email").value.trim();
+      const errEl = document.getElementById("login-error");
+      const btn = document.getElementById("btn-send-otp");
+      errEl.style.display = "none";
+
+      if (!email.endsWith("@" + ALLOWED_DOMAIN)) {
+        errEl.textContent = `ç¤¾å†…ãƒ‰ãƒ¡ã‚¤ãƒ³ï¼ˆ@${ALLOWED_DOMAIN}ï¼‰ã‚’å…¥åŠ›ã—ã¦ãã ã•ã„ã€‚`;
         errEl.style.display = "block";
         return;
       }
 
-      userIdToken = token;
-      document.getElementById("user-display").textContent = `${payload.name || payload.email}`;
+      btn.disabled = true;
+      btn.textContent = "é€ä¿¡ä¸­...";
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "send_code", email: email })
+        });
+        const data = await res.json();
+
+        if (data.status === "ok") {
+          document.getElementById("step-email").style.display = "none";
+          document.getElementById("step-code").style.display = "block";
+          document.getElementById("login-code").focus();
+        } else {
+          errEl.textContent = data.message;
+          errEl.style.display = "block";
+        }
+      } catch (e) {
+        errEl.textContent = "é€šä¿¡ã‚¨ãƒ©ãƒ¼ãŒç™ºç”Ÿã—ã¾ã—ãŸã€‚";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "èªè¨¼ã‚³ãƒ¼ãƒ‰ã‚’é€ä¿¡";
+      }
+    }
+
+    async function verifyOtp() {
+      const email = document.getElementById("login-email").value.trim();
+      const code = document.getElementById("login-code").value.trim();
+      const errEl = document.getElementById("login-error");
+      const btn = document.getElementById("btn-verify-otp");
+      errEl.style.display = "none";
+
+      if (code.length !== 6) {
+        errEl.textContent = "6æ¡ã®æ•°å­—ã‚’å…¥åŠ›ã—ã¦ãã ã•ã„ã€‚";
+        errEl.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "ç¢ºèªä¸­...";
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "verify_code", email: email, code: code })
+        });
+        const data = await res.json();
+
+        if (data.status === "ok") {
+          userSessionToken = data.token;
+          localStorage.setItem("chat_session_token", data.token);
+          localStorage.setItem("chat_user_name", data.name);
+          enterChatScreen(data.name);
+        } else {
+          errEl.textContent = data.message;
+          errEl.style.display = "block";
+        }
+      } catch (e) {
+        errEl.textContent = "é€šä¿¡ã‚¨ãƒ©ãƒ¼ãŒç™ºç”Ÿã—ã¾ã—ãŸã€‚";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ãƒ­ã‚°ã‚¤ãƒ³";
+      }
+    }
+
+    function resetLoginStep() {
+      document.getElementById("login-error").style.display = "none";
+      document.getElementById("login-code").value = "";
+      document.getElementById("step-code").style.display = "none";
+      document.getElementById("step-email").style.display = "block";
+    }
+
+    function enterChatScreen(displayName) {
       document.getElementById("login-screen").style.display = "none";
       document.getElementById("chat-screen").style.display = "flex";
+      document.getElementById("user-display").textContent = displayName;
 
       const chatBox = document.getElementById("chat-box");
       if (chatBox.children.length === 0) {
-        appendBotMessage(`${payload.name || "‚¨”æ‚ê—l‚Å‚·"}‚³‚ñA‚±‚ñ‚É‚¿‚ÍI\n“úŸ•ñ‘‚Ì“à—e‚É‚Â‚¢‚Ä‰½‚Å‚à•·‚¢‚Ä‚­‚¾‚³‚¢B‰º‚ÌƒTƒ“ƒvƒ‹¿–â‚âƒ}ƒCƒNƒ{ƒ^ƒ“‚©‚ç‚Ì‰¹º“ü—Í‚àg‚¦‚Ü‚·B`);
+        appendBotMessage(`${displayName}ã•ã‚“ã€ã“ã‚“ã«ã¡ã¯ï¼\næ—¥æ¬¡å ±å‘Šæ›¸ã®å†…å®¹ã«ã¤ã„ã¦ä½•ã§ã‚‚èã„ã¦ãã ã•ã„ã€‚ä¸‹ã®ã‚µãƒ³ãƒ—ãƒ«è³ªå•ã‚„ãƒã‚¤ã‚¯ãƒœã‚¿ãƒ³ã‹ã‚‰ã®éŸ³å£°å…¥åŠ›ã‚‚ä½¿ãˆã¾ã™ã€‚`);
       }
-
       initSpeechRecognition();
     }
 
     function logout() {
       if (window.speechSynthesis) window.speechSynthesis.cancel();
       if (isRecording && recognition) recognition.stop();
-      userIdToken = "";
+      localStorage.removeItem("chat_session_token");
+      localStorage.removeItem("chat_user_name");
+      userSessionToken = "";
       document.getElementById("chat-screen").style.display = "none";
+      resetLoginStep();
       document.getElementById("login-screen").style.display = "flex";
     }
 
-    function parseJwt(token) {
-      try {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
-          '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
-        ).join(''));
-        return JSON.parse(jsonPayload);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    // 2. Web Speech APIi‰¹º“ü—ÍE‰¹ºo—Íj
+    // 2. Web Speech APIï¼ˆéŸ³å£°å…¥åŠ›ãƒ»éŸ³å£°å‡ºåŠ›ï¼‰
     function initSpeechRecognition() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
@@ -317,7 +432,7 @@
       recognition.onstart = () => {
         isRecording = true;
         document.getElementById("mic-btn").classList.add("recording");
-        document.getElementById("msg-input").placeholder = "‚¨˜b‚µ‚­‚¾‚³‚¢...";
+        document.getElementById("msg-input").placeholder = "ãŠè©±ã—ãã ã•ã„...";
       };
 
       recognition.onresult = (event) => {
@@ -351,7 +466,7 @@
     function stopRecordingUI() {
       isRecording = false;
       document.getElementById("mic-btn").classList.remove("recording");
-      document.getElementById("msg-input").placeholder = "¿–â‚ğ“ü—Í...";
+      document.getElementById("msg-input").placeholder = "è³ªå•ã‚’å…¥åŠ›...";
     }
 
     function toggleTTS() {
@@ -359,14 +474,14 @@
       const btn = document.getElementById("tts-toggle");
 
       if (isTTSEnabled) {
-        btn.textContent = "?? “Ç‚İã‚°ON";
+        btn.textContent = "ğŸ”Š èª­ã¿ä¸Šã’ON";
         btn.classList.add("active");
         if ("speechSynthesis" in window) {
           const unlock = new SpeechSynthesisUtterance("");
           window.speechSynthesis.speak(unlock);
         }
       } else {
-        btn.textContent = "?? “Ç‚İã‚°OFF";
+        btn.textContent = "ğŸ”‡ èª­ã¿ä¸Šã’OFF";
         btn.classList.remove("active");
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       }
@@ -382,7 +497,7 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // 3. UI‘€ìEƒƒbƒZ[ƒW‘—óM
+    // 3. UIæ“ä½œãƒ»ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸é€å—ä¿¡
     function autoResize(textarea) {
       textarea.style.height = "auto";
       textarea.style.height = Math.min(textarea.scrollHeight, 110) + "px";
@@ -424,7 +539,8 @@
           method: "POST",
           headers: { "Content-Type": "text/plain" },
           body: JSON.stringify({
-            token: userIdToken,
+            action: "chat",
+            token: userSessionToken,
             message: text
           })
         });
@@ -432,7 +548,14 @@
         const data = await res.json();
         loadingEl.remove();
 
-        const reply = data.reply || "‰“š‚ğæ“¾‚Å‚«‚Ü‚¹‚ñ‚Å‚µ‚½B";
+        // ã‚»ãƒƒã‚·ãƒ§ãƒ³æœŸé™åˆ‡ã‚Œæ™‚ã¯è‡ªå‹•ãƒ­ã‚°ã‚¢ã‚¦ãƒˆã—ã¦ãƒ­ã‚°ã‚¤ãƒ³ç”»é¢ã¸æˆ»ã™
+        if (data.status === "auth_error") {
+          alert(data.reply);
+          logout();
+          return;
+        }
+
+        const reply = data.reply || "å¿œç­”ã‚’å–å¾—ã§ãã¾ã›ã‚“ã§ã—ãŸã€‚";
         appendBotMessage(reply);
 
         if (data.status === "success") {
@@ -441,7 +564,7 @@
 
       } catch (err) {
         loadingEl.remove();
-        appendBotMessage("’ÊMƒGƒ‰[‚ª”­¶‚µ‚Ü‚µ‚½Bƒlƒbƒgƒ[ƒNÚ‘±‚ğŠm”F‚µ‚ÄÄ“x‚¨‚µ‚­‚¾‚³‚¢B");
+        appendBotMessage("é€šä¿¡ã‚¨ãƒ©ãƒ¼ãŒç™ºç”Ÿã—ã¾ã—ãŸã€‚ãƒãƒƒãƒˆãƒ¯ãƒ¼ã‚¯æ¥ç¶šã‚’ç¢ºèªã—ã¦å†åº¦ãŠè©¦ã—ãã ã•ã„ã€‚");
       } finally {
         sendBtn.disabled = false;
       }
