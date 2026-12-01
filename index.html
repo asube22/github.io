@@ -285,7 +285,7 @@
   </div>
 
   <script>
-    // ▼ 必ず書き換えてください
+    // ▼ 必ず実際の値に書き換えてください
     const GAS_API_URL = "https://script.google.com/macros/s/あなたのGAS_ID/exec";
     const ALLOWED_DOMAIN = "your-company.com";
 
@@ -305,12 +305,12 @@
     });
 
     async function requestOtp() {
-      const email = document.getElementById("login-email").value.trim();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
       const errEl = document.getElementById("login-error");
       const btn = document.getElementById("btn-send-otp");
       errEl.style.display = "none";
 
-      if (!email.endsWith("@" + ALLOWED_DOMAIN)) {
+      if (!email.endsWith("@" + ALLOWED_DOMAIN.toLowerCase())) {
         errEl.textContent = `社内ドメイン（@${ALLOWED_DOMAIN}）を入力してください。`;
         errEl.style.display = "block";
         return;
@@ -345,7 +345,7 @@
     }
 
     async function verifyOtp() {
-      const email = document.getElementById("login-email").value.trim();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
       const code = document.getElementById("login-code").value.trim();
       const errEl = document.getElementById("login-error");
       const btn = document.getElementById("btn-verify-otp");
@@ -548,7 +548,6 @@
         const data = await res.json();
         loadingEl.remove();
 
-        // セッション期限切れ時は自動ログアウトしてログイン画面へ戻す
         if (data.status === "auth_error") {
           alert(data.reply);
           logout();
@@ -627,4 +626,5 @@
     }
   </script>
 </body>
+</html>
 </html>
