@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>学内チャットボット</title>
+  <title>東京工芸大学のチャットボット</title>
   <style>
     :root {
       --primary: #1a73e8;
@@ -184,8 +184,8 @@
   <div id="chat-screen">
     <header>
       <div class="header-left">
-        <h2>学内チャットボット</h2>
-        <span>学内規程・マニュアル検索アシスタント</span>
+        <h2>東京工芸大学チャットボット</h2>
+        <span>学内規程・マニュアル検索をアシスタント</span>
       </div>
       <div class="header-right">
         <button id="tts-toggle" class="pill-btn" onclick="toggleTTS()">🔇 読み上げOFF</button>
@@ -216,7 +216,7 @@
     let recognition = null;
     let isRecording = false;
 
-    const WELCOME_MESSAGE = "こんにちは！\n格納されている学内規程やマニュアルをもとに質問にお答えします。下の質問例やマイクからの音声入力もご利用いただけます。";
+    const WELCOME_MESSAGE = "こんにちは！\nFile Search Storeに格納されている学内規程やマニュアルをもとに質問にお答えします。下の質問例やマイクからの音声入力もご利用いただけます。";
 
     // 1. 起動時の初期表示
     window.addEventListener("DOMContentLoaded", () => {
