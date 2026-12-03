@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ノートブック風 学内チャットボット</title>
+  <title>学内チャットボット</title>
   <style>
     :root {
-      --primary: #2b579a;       /* ノートブックのインクブルー */
-      --primary-light: #e8eef7;
-      --bg-outer: #e5e2dc;      /* デスク風の落ち着いたグレーベージュ */
-      --bg-notebook: #faf9f5;   /* 紙の質感をイメージしたオフホワイト */
-      --grid-line: rgba(43, 87, 154, 0.05);
-      --user-bubble: #2b579a;
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --primary-light: #e8f0fe;
+      --bg-outer: #f0f2f5;
+      --bg-chat: #f8fafc;
+      --user-bubble: #1a73e8;
       --bot-bubble: #ffffff;
-      --border-paper: #dcd8cf;
-      --text-main: #2c2c2c;
-      --text-sub: #66635b;
+      --border-color: #e2e8f0;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,109 +30,37 @@
       justify-content: center;
     }
 
-    /* 1. ログイン画面 */
-    #login-screen {
-      width: 100%;
-      max-width: 480px;
-      height: 100dvh;
-      background-color: var(--bg-notebook);
-      background-image:
-        linear-gradient(var(--grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-      background-size: 24px 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 32px 24px;
-      text-align: center;
-      box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
-    }
-    .app-icon {
-      width: 68px;
-      height: 68px;
-      background: #ffffff;
-      border: 1px solid var(--border-paper);
-      color: var(--primary);
-      border-radius: 18px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 34px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-    }
-    #login-screen h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 10px; color: var(--primary); }
-    #login-screen p { font-size: 0.9rem; color: var(--text-sub); line-height: 1.65; margin-bottom: 24px; }
-    .auth-box { width: 100%; max-width: 320px; }
-    .auth-input {
-      width: 100%;
-      padding: 12px;
-      background: #ffffff;
-      border: 1px solid var(--border-paper);
-      border-radius: 10px;
-      font-size: 16px;
-      margin-bottom: 12px;
-      outline: none;
-    }
-    .auth-input:focus { border-color: var(--primary); }
-    .auth-btn {
-      width: 100%;
-      padding: 12px;
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .auth-btn:disabled { background: #9db4d6; cursor: not-allowed; }
-    .back-link {
-      display: inline-block;
-      margin-top: 14px;
-      font-size: 0.82rem;
-      color: var(--text-sub);
-      text-decoration: underline;
-      cursor: pointer;
-    }
-    #login-error { color: #c93b2b; font-size: 0.85rem; margin-top: 16px; display: none; }
-
-    /* 2. チャット画面全体（ノートブック風方眼紙スタイル） */
+    /* チャット画面全体 */
     #chat-screen {
-      display: none;
+      display: flex;
       flex-direction: column;
       width: 100%;
       max-width: 780px;
       height: 100dvh;
-      background-color: var(--bg-notebook);
-      background-image:
-        linear-gradient(var(--grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-      background-size: 24px 24px;
-      box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+      background-color: var(--bg-chat);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
     }
 
     /* ヘッダー */
     header {
       background: #ffffff;
-      border-bottom: 1px solid var(--border-paper);
-      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       z-index: 10;
     }
     .header-left { display: flex; flex-direction: column; }
-    .header-left h2 { font-size: 1rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 6px; }
-    .header-left span { font-size: 0.72rem; color: var(--text-sub); margin-top: 2px; }
-    .header-right { display: flex; align-items: center; gap: 6px; }
+    .header-left h2 { font-size: 1.05rem; font-weight: 700; color: var(--text-main); }
+    .header-left span { font-size: 0.75rem; color: var(--text-sub); margin-top: 2px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
     .pill-btn {
-      background: var(--bg-notebook);
-      border: 1px solid var(--border-paper);
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
       color: var(--text-main);
-      padding: 6px 10px;
-      border-radius: 18px;
+      padding: 6px 12px;
+      border-radius: 20px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
@@ -141,6 +69,7 @@
       gap: 4px;
       transition: 0.15s;
     }
+    .pill-btn:hover { background: #e2e8f0; }
     .pill-btn.active {
       background: var(--primary-light);
       border-color: var(--primary);
@@ -157,13 +86,13 @@
       gap: 16px;
       -webkit-overflow-scrolling: touch;
     }
-    .msg-wrapper { display: flex; flex-direction: column; max-width: 86%; }
+    .msg-wrapper { display: flex; flex-direction: column; max-width: 85%; }
     .msg-wrapper.user { align-self: flex-end; align-items: flex-end; }
     .msg-wrapper.bot { align-self: flex-start; align-items: flex-start; }
 
     .msg-bubble {
       padding: 12px 16px;
-      border-radius: 16px;
+      border-radius: 18px;
       font-size: 0.95rem;
       line-height: 1.65;
       word-break: break-word;
@@ -173,25 +102,22 @@
       color: #ffffff;
       border-bottom-right-radius: 4px;
       white-space: pre-wrap;
-      box-shadow: 0 2px 6px rgba(43, 87, 154, 0.18);
+      box-shadow: 0 1px 3px rgba(26, 115, 232, 0.2);
     }
-    /* ボット吹き出しは「ノートの付箋・カード」風 */
     .bot .msg-bubble {
       background: var(--bot-bubble);
       color: var(--text-main);
-      border: 1px solid var(--border-paper);
-      border-left: 4px solid var(--primary);
-      border-radius: 12px;
+      border: 1px solid var(--border-color);
       border-bottom-left-radius: 4px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
     .bot .msg-bubble strong { font-weight: 700; color: var(--primary); }
-    .msg-time { font-size: 0.68rem; color: var(--text-sub); margin-top: 4px; padding: 0 4px; }
+    .msg-time { font-size: 0.7rem; color: var(--text-sub); margin-top: 4px; padding: 0 4px; }
 
     /* ローディング */
     .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
     .typing span {
-      width: 7px; height: 7px; background: var(--primary); opacity: 0.6; border-radius: 50%;
+      width: 7px; height: 7px; background: #94a3b8; border-radius: 50%;
       animation: bounce 1.3s infinite ease-in-out both;
     }
     .typing span:nth-child(1) { animation-delay: -0.32s; }
@@ -201,35 +127,36 @@
       40% { transform: scale(1); }
     }
 
-    /* クイック質問チップ（学内規程向け） */
+    /* クイック質問チップ */
     #quick-chips {
-      display: flex; gap: 8px; overflow-x: auto; padding: 8px 14px;
+      display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px;
       background: transparent; scrollbar-width: none;
     }
     #quick-chips::-webkit-scrollbar { display: none; }
     .chip {
-      flex-shrink: 0; background: #ffffff; border: 1px solid var(--border-paper);
-      color: var(--primary); padding: 6px 13px; border-radius: 16px;
+      flex-shrink: 0; background: #ffffff; border: 1px solid var(--border-color);
+      color: var(--primary); padding: 7px 14px; border-radius: 20px;
       font-size: 0.8rem; font-weight: 500; cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      transition: background-color 0.15s;
     }
-    .chip:active { background: var(--primary-light); }
+    .chip:hover, .chip:active { background: var(--primary-light); }
 
     /* 下部入力エリア */
     #input-area {
       background: #ffffff;
-      border-top: 1px solid var(--border-paper);
-      padding: 8px 10px;
-      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-color);
+      padding: 10px 12px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
       display: flex;
       align-items: flex-end;
       gap: 8px;
     }
     #msg-input {
-      flex: 1; border: 1px solid var(--border-paper); background: var(--bg-notebook);
-      border-radius: 20px; padding: 10px 14px; font-size: 16px;
+      flex: 1; border: 1px solid var(--border-color); background: #f8fafc;
+      border-radius: 22px; padding: 10px 16px; font-size: 16px;
       font-family: inherit; line-height: 1.4; max-height: 110px;
       resize: none; outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
     }
     #msg-input:focus { border-color: var(--primary); background: #ffffff; }
 
@@ -238,63 +165,38 @@
       display: flex; justify-content: center; align-items: center;
       font-size: 1.15rem; cursor: pointer; transition: 0.15s;
     }
-    #mic-btn { background: var(--bg-notebook); border: 1px solid var(--border-paper); color: var(--text-main); }
-    #mic-btn.recording { background: #d93025; border-color: #d93025; color: #ffffff; animation: pulse 1.2s infinite; }
+    #mic-btn { background: #f1f5f9; color: var(--text-main); }
+    #mic-btn:hover { background: #e2e8f0; }
+    #mic-btn.recording { background: #dc2626; color: #ffffff; animation: pulse 1.2s infinite; }
     #send-btn { background: var(--primary); color: #ffffff; }
-    #send-btn:disabled { background: #9db4d6; cursor: not-allowed; }
+    #send-btn:hover:not(:disabled) { background: var(--primary-hover); }
+    #send-btn:disabled { background: #93c5fd; cursor: not-allowed; }
 
     @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(217, 48, 37, 0.5); }
-      70% { box-shadow: 0 0 0 10px rgba(217, 48, 37, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(217, 48, 37, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+      70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. ログイン画面 -->
-  <div id="login-screen">
-    <div class="app-icon">📓</div>
-    <h1>ノートブック風 学内チャットボット</h1>
-    <p>学内規程や各種ルール・マニュアルを検索して回答します。<br>学内メールアドレスで認証を行ってください。</p>
-
-    <!-- ステップ1：メールアドレス入力 -->
-    <div id="step-email" class="auth-box">
-      <input type="email" id="login-email" class="auth-input" placeholder="name@your-school.ac.jp"
-             onkeypress="if(event.key==='Enter') requestOtp()">
-      <button onclick="requestOtp()" id="btn-send-otp" class="auth-btn">認証コードを送信</button>
-    </div>
-
-    <!-- ステップ2：6桁コード入力 -->
-    <div id="step-code" class="auth-box" style="display:none;">
-      <p style="font-size:0.85rem; margin-bottom:12px;">メールに届いた6桁の認証コードを入力してください。</p>
-      <input type="text" id="login-code" class="auth-input" inputmode="numeric" maxlength="6" placeholder="123456"
-             style="font-size:20px; text-align:center; letter-spacing:4px;"
-             onkeypress="if(event.key==='Enter') verifyOtp()">
-      <button onclick="verifyOtp()" id="btn-verify-otp" class="auth-btn">ノートを開く</button>
-      <span class="back-link" onclick="resetLoginStep()">メールアドレスを再入力する</span>
-    </div>
-
-    <div id="login-error"></div>
-  </div>
-
-  <!-- 2. チャット画面 -->
   <div id="chat-screen">
     <header>
       <div class="header-left">
-        <h2>📓 ノートブック風 学内チャットボット</h2>
-        <span id="user-display">ログイン中...</span>
+        <h2>学内チャットボット</h2>
+        <span>学内規程・マニュアル検索アシスタント</span>
       </div>
       <div class="header-right">
         <button id="tts-toggle" class="pill-btn" onclick="toggleTTS()">🔇 読み上げOFF</button>
-        <button class="pill-btn" onclick="logout()">ログアウト</button>
+        <button class="pill-btn" onclick="clearChat()">履歴クリア</button>
       </div>
     </header>
 
     <div id="chat-box"></div>
 
     <div id="quick-chips">
-      <button class="chip" onclick="sendQuick('休暇・欠席の手続きに関する規程を教えて')">休暇・欠席の手続き</button>
+      <button class="chip" onclick="sendQuick('入学・休学の手続きに関する規程を教えて')">入学・休学の手続き</button>
       <button class="chip" onclick="sendQuick('出張旅費や経費精算のルールをまとめて')">出張旅費・経費精算</button>
       <button class="chip" onclick="sendQuick('情報セキュリティやアカウント管理の規程を確認したい')">情報セキュリティ規程</button>
     </div>
@@ -307,135 +209,28 @@
   </div>
 
   <script>
-    // ▼ 必ず実際の値に書き換えてください
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwAESZn6wiII8RvQqY1EGRa9Eat6ykuwAI8rKPisuRUVpkfv3uTQsT-y6GCPIIXnwaOGA/exec";
-    const ALLOWED_DOMAIN = "t-kougei.ac.jp";
+    // ▼ 実際の運用環境に合わせて設定してください
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbx9awu1h5wwHFhZrl4CdoGeXXWkeEeUw0CI2DcicnfQSzWP8IB-u-qkkFTJlE4_FKm7_Q/exec";
 
-    let userSessionToken = "";
     let isTTSEnabled = false;
     let recognition = null;
     let isRecording = false;
 
-    // 1. 起動時の自動ログイン確認＆メール認証処理
+    const WELCOME_MESSAGE = "こんにちは！\n格納されている学内規程やマニュアルをもとに質問にお答えします。下の質問例やマイクからの音声入力もご利用いただけます。";
+
+    // 1. 起動時の初期表示
     window.addEventListener("DOMContentLoaded", () => {
-      const savedToken = localStorage.getItem("chat_session_token");
-      const savedName = localStorage.getItem("chat_user_name");
-      if (savedToken) {
-        userSessionToken = savedToken;
-        enterChatScreen(savedName || "学内ユーザー");
-      }
+      appendBotMessage(WELCOME_MESSAGE);
+      initSpeechRecognition();
     });
 
-    async function requestOtp() {
-      const email = document.getElementById("login-email").value.trim().toLowerCase();
-      const errEl = document.getElementById("login-error");
-      const btn = document.getElementById("btn-send-otp");
-      errEl.style.display = "none";
-
-      if (!email.endsWith("@" + ALLOWED_DOMAIN.toLowerCase())) {
-        errEl.textContent = `学内ドメイン（@${ALLOWED_DOMAIN}）を入力してください。`;
-        errEl.style.display = "block";
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "送信中...";
-
-      try {
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "send_code", email: email })
-        });
-        const data = await res.json();
-
-        if (data.status === "ok") {
-          document.getElementById("step-email").style.display = "none";
-          document.getElementById("step-code").style.display = "block";
-          document.getElementById("login-code").focus();
-        } else {
-          errEl.textContent = data.message;
-          errEl.style.display = "block";
-        }
-      } catch (e) {
-        errEl.textContent = "通信エラーが発生しました。";
-        errEl.style.display = "block";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "認証コードを送信";
-      }
-    }
-
-    async function verifyOtp() {
-      const email = document.getElementById("login-email").value.trim().toLowerCase();
-      const code = document.getElementById("login-code").value.trim();
-      const errEl = document.getElementById("login-error");
-      const btn = document.getElementById("btn-verify-otp");
-      errEl.style.display = "none";
-
-      if (code.length !== 6) {
-        errEl.textContent = "6桁の数字を入力してください。";
-        errEl.style.display = "block";
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "確認中...";
-
-      try {
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "verify_code", email: email, code: code })
-        });
-        const data = await res.json();
-
-        if (data.status === "ok") {
-          userSessionToken = data.token;
-          localStorage.setItem("chat_session_token", data.token);
-          localStorage.setItem("chat_user_name", data.name);
-          enterChatScreen(data.name);
-        } else {
-          errEl.textContent = data.message;
-          errEl.style.display = "block";
-        }
-      } catch (e) {
-        errEl.textContent = "通信エラーが発生しました。";
-        errEl.style.display = "block";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "ノートを開く";
-      }
-    }
-
-    function resetLoginStep() {
-      document.getElementById("login-error").style.display = "none";
-      document.getElementById("login-code").value = "";
-      document.getElementById("step-code").style.display = "none";
-      document.getElementById("step-email").style.display = "block";
-    }
-
-    function enterChatScreen(displayName) {
-      document.getElementById("login-screen").style.display = "none";
-      document.getElementById("chat-screen").style.display = "flex";
-      document.getElementById("user-display").textContent = displayName;
-
-      const chatBox = document.getElementById("chat-box");
-      if (chatBox.children.length === 0) {
-        appendBotMessage(`${displayName}さん、こんにちは！\n格納されている学内規程やマニュアルをもとに質問にお答えします。下の質問例やマイクからの音声入力もご利用いただけます。`);
-      }
-      initSpeechRecognition();
-    }
-
-    function logout() {
+    function clearChat() {
       if (window.speechSynthesis) window.speechSynthesis.cancel();
       if (isRecording && recognition) recognition.stop();
-      localStorage.removeItem("chat_session_token");
-      localStorage.removeItem("chat_user_name");
-      userSessionToken = "";
-      document.getElementById("chat-screen").style.display = "none";
-      resetLoginStep();
-      document.getElementById("login-screen").style.display = "flex";
+      const box = document.getElementById("chat-box");
+      box.innerHTML = "";
+      document.getElementById("quick-chips").style.display = "flex";
+      appendBotMessage(WELCOME_MESSAGE);
     }
 
     // 2. Web Speech API（音声入力・音声出力）
@@ -561,20 +356,12 @@
           method: "POST",
           headers: { "Content-Type": "text/plain" },
           body: JSON.stringify({
-            action: "chat",
-            token: userSessionToken,
             message: text
           })
         });
 
         const data = await res.json();
         loadingEl.remove();
-
-        if (data.status === "auth_error") {
-          alert(data.reply);
-          logout();
-          return;
-        }
 
         const reply = data.reply || "応答を取得できませんでした。";
         appendBotMessage(reply);
