@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Šw“àƒ`ƒƒƒbƒgƒ{ƒbƒg</title>
+  <title>æ±äº¬å·¥èŠ¸å¤§å­¦ãƒãƒ£ãƒƒãƒˆãƒœãƒƒãƒˆ</title>
   <style>
     :root {
       --primary: #1a73e8;
@@ -30,7 +30,7 @@
       justify-content: center;
     }
 
-    /* ƒ`ƒƒƒbƒg‰æ–Ê‘S‘Ì */
+    /* ãƒãƒ£ãƒƒãƒˆç”»é¢å…¨ä½“ */
     #chat-screen {
       display: flex;
       flex-direction: column;
@@ -41,7 +41,7 @@
       box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
     }
 
-    /* ƒwƒbƒ_[ */
+    /* ãƒ˜ãƒƒãƒ€ãƒ¼ */
     header {
       background: #ffffff;
       border-bottom: 1px solid var(--border-color);
@@ -102,7 +102,7 @@
       color: var(--primary);
     }
 
-    /* ƒƒbƒZ[ƒWƒGƒŠƒA */
+    /* ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¨ãƒªã‚¢ */
     #chat-box {
       flex: 1;
       overflow-y: auto;
@@ -140,7 +140,7 @@
     .bot .msg-bubble strong { font-weight: 700; color: var(--primary); }
     .msg-time { font-size: 0.7rem; color: var(--text-sub); margin-top: 4px; padding: 0 4px; }
 
-    /* ƒ[ƒfƒBƒ“ƒO */
+    /* ãƒ­ãƒ¼ãƒ‡ã‚£ãƒ³ã‚° */
     .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
     .typing span {
       width: 7px; height: 7px; background: #94a3b8; border-radius: 50%;
@@ -153,7 +153,7 @@
       40% { transform: scale(1); }
     }
 
-    /* ƒNƒCƒbƒN¿–âƒ`ƒbƒv */
+    /* ã‚¯ã‚¤ãƒƒã‚¯è³ªå•ãƒãƒƒãƒ— */
     #quick-chips {
       display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px;
       background: transparent; scrollbar-width: none;
@@ -167,7 +167,7 @@
     }
     .chip:hover, .chip:active { background: var(--primary-light); }
 
-    /* ‰º•”“ü—ÍƒGƒŠƒA */
+    /* ä¸‹éƒ¨å…¥åŠ›ã‚¨ãƒªã‚¢ */
     #input-area {
       background: #ffffff;
       border-top: 1px solid var(--border-color);
@@ -216,62 +216,62 @@
   <div id="chat-screen">
     <header>
       <div class="header-left">
-        <h2 id="ui-title">Šw“àƒ`ƒƒƒbƒgƒ{ƒbƒg</h2>
-        <span id="ui-subtitle">Šw“à‹K’öEƒ}ƒjƒ…ƒAƒ‹ŒŸõƒAƒVƒXƒ^ƒ“ƒg</span>
+        <h2 id="ui-title">å­¦å†…ãƒãƒ£ãƒƒãƒˆãƒœãƒƒãƒˆ</h2>
+        <span id="ui-subtitle">å­¦å†…è¦ç¨‹ãƒ»ãƒãƒ‹ãƒ¥ã‚¢ãƒ«æ¤œç´¢ã‚¢ã‚·ã‚¹ã‚¿ãƒ³ãƒˆ</span>
       </div>
       <div class="header-right">
         <select id="lang-select" class="lang-select" onchange="changeLanguage(this.value)" title="Language">
-          <option value="ja">?? “ú–{Œê</option>
+          <option value="ja">?? æ—¥æœ¬èª</option>
           <option value="en">?? English</option>
-          <option value="zh">?? ’†•¶</option>
+          <option value="zh">?? ä¸­æ–‡</option>
           <option value="ko">?? ???</option>
           <option value="vi">?? Ti?ng Vi?t</option>
         </select>
-        <button id="tts-toggle" class="pill-btn" onclick="toggleTTS()">?? “Ç‚İã‚°OFF</button>
-        <button id="clear-btn" class="pill-btn" onclick="clearChat()">—š—ğƒNƒŠƒA</button>
+        <button id="tts-toggle" class="pill-btn" onclick="toggleTTS()">?? èª­ã¿ä¸Šã’OFF</button>
+        <button id="clear-btn" class="pill-btn" onclick="clearChat()">å±¥æ­´ã‚¯ãƒªã‚¢</button>
       </div>
     </header>
 
     <div id="chat-box"></div>
 
     <div id="quick-chips">
-      <button class="chip" id="chip-0" onclick="sendQuick(0)">‹x‰ÉEŒ‡È‚Ìè‘±‚«</button>
-      <button class="chip" id="chip-1" onclick="sendQuick(1)">o’£—·”ïEŒo”ï¸Z</button>
-      <button class="chip" id="chip-2" onclick="sendQuick(2)">î•ñƒZƒLƒ…ƒŠƒeƒB‹K’ö</button>
+      <button class="chip" id="chip-0" onclick="sendQuick(0)">ä¼‘æš‡ãƒ»æ¬ å¸­ã®æ‰‹ç¶šã</button>
+      <button class="chip" id="chip-1" onclick="sendQuick(1)">å‡ºå¼µæ—…è²»ãƒ»çµŒè²»ç²¾ç®—</button>
+      <button class="chip" id="chip-2" onclick="sendQuick(2)">æƒ…å ±ã‚»ã‚­ãƒ¥ãƒªãƒ†ã‚£è¦ç¨‹</button>
     </div>
 
     <div id="input-area">
-      <button id="mic-btn" class="circle-btn" onclick="toggleVoiceInput()" title="‰¹º“ü—Í">??</button>
-      <textarea id="msg-input" rows="1" maxlength="1000" placeholder="Šw“à‹K’ö‚âƒ‹[ƒ‹‚É‚Â‚¢‚Ä¿–â‚·‚é..." oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
-      <button id="send-btn" class="circle-btn" onclick="sendMessage()" title="‘—M">?</button>
+      <button id="mic-btn" class="circle-btn" onclick="toggleVoiceInput()" title="éŸ³å£°å…¥åŠ›">??</button>
+      <textarea id="msg-input" rows="1" maxlength="1000" placeholder="å­¦å†…è¦ç¨‹ã‚„ãƒ«ãƒ¼ãƒ«ã«ã¤ã„ã¦è³ªå•ã™ã‚‹..." oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
+      <button id="send-btn" class="circle-btn" onclick="sendMessage()" title="é€ä¿¡">?</button>
     </div>
   </div>
 
   <script>
-    // ¥ ÀÛ‚Ì‰^—pŠÂ‹«‚É‡‚í‚¹‚Äİ’è‚µ‚Ä‚­‚¾‚³‚¢
-    const GAS_API_URL = "https://script.google.com/macros/s/‚ ‚È‚½‚ÌGAS_ID/exec";
+    // â–¼ å®Ÿéš›ã®é‹ç”¨ç’°å¢ƒã«åˆã‚ã›ã¦è¨­å®šã—ã¦ãã ã•ã„
+    const GAS_API_URL = "https://script.google.com/macros/s/ã‚ãªãŸã®GAS_ID/exec";
     const MAX_MESSAGE_LENGTH = 1000;
 
-    // 5Œ¾ŒêUI«‘ƒf[ƒ^
+    // 5è¨€èªUIè¾æ›¸ãƒ‡ãƒ¼ã‚¿
     const I18N = {
       ja: {
         speechLang: "ja-JP",
-        title: "Šw“àƒ`ƒƒƒbƒgƒ{ƒbƒg",
-        subtitle: "Šw“à‹K’öEƒ}ƒjƒ…ƒAƒ‹ŒŸõƒAƒVƒXƒ^ƒ“ƒg",
-        ttsOn: "?? “Ç‚İã‚°ON",
-        ttsOff: "?? “Ç‚İã‚°OFF",
-        clear: "—š—ğƒNƒŠƒA",
-        placeholder: "Šw“à‹K’ö‚âƒ‹[ƒ‹‚É‚Â‚¢‚Ä¿–â‚·‚éi1000•¶šˆÈ“àj...",
-        listening: "‚¨˜b‚µ‚­‚¾‚³‚¢...",
-        welcome: "‚±‚ñ‚É‚¿‚ÍI\nŠi”[‚³‚ê‚Ä‚¢‚éŠw“à‹K’ö‚âƒ}ƒjƒ…ƒAƒ‹‚ğ‚à‚Æ‚É¿–â‚É‚¨“š‚¦‚µ‚Ü‚·B‰º‚Ì¿–â—á‚âƒ}ƒCƒN‚©‚ç‚Ì‰¹º“ü—Í‚à‚²—˜—p‚¢‚½‚¾‚¯‚Ü‚·B",
+        title: "å­¦å†…ãƒãƒ£ãƒƒãƒˆãƒœãƒƒãƒˆ",
+        subtitle: "å­¦å†…è¦ç¨‹ãƒ»ãƒãƒ‹ãƒ¥ã‚¢ãƒ«æ¤œç´¢ã‚¢ã‚·ã‚¹ã‚¿ãƒ³ãƒˆ",
+        ttsOn: "?? èª­ã¿ä¸Šã’ON",
+        ttsOff: "?? èª­ã¿ä¸Šã’OFF",
+        clear: "å±¥æ­´ã‚¯ãƒªã‚¢",
+        placeholder: "å­¦å†…è¦ç¨‹ã‚„ãƒ«ãƒ¼ãƒ«ã«ã¤ã„ã¦è³ªå•ã™ã‚‹ï¼ˆ1000æ–‡å­—ä»¥å†…ï¼‰...",
+        listening: "ãŠè©±ã—ãã ã•ã„...",
+        welcome: "ã“ã‚“ã«ã¡ã¯ï¼\næ ¼ç´ã•ã‚Œã¦ã„ã‚‹å­¦å†…è¦ç¨‹ã‚„ãƒãƒ‹ãƒ¥ã‚¢ãƒ«ã‚’ã‚‚ã¨ã«è³ªå•ã«ãŠç­”ãˆã—ã¾ã™ã€‚ä¸‹ã®è³ªå•ä¾‹ã‚„ãƒã‚¤ã‚¯ã‹ã‚‰ã®éŸ³å£°å…¥åŠ›ã‚‚ã”åˆ©ç”¨ã„ãŸã ã‘ã¾ã™ã€‚",
         chips: [
-          { label: "‹x‰ÉEŒ‡È‚Ìè‘±‚«", query: "‹x‰ÉEŒ‡È‚Ìè‘±‚«‚ÉŠÖ‚·‚é‹K’ö‚ğ‹³‚¦‚Ä" },
-          { label: "o’£—·”ïEŒo”ï¸Z", query: "o’£—·”ï‚âŒo”ï¸Z‚Ìƒ‹[ƒ‹‚ğ‚Ü‚Æ‚ß‚Ä" },
-          { label: "î•ñƒZƒLƒ…ƒŠƒeƒB‹K’ö", query: "î•ñƒZƒLƒ…ƒŠƒeƒB‚âƒAƒJƒEƒ“ƒgŠÇ—‚Ì‹K’ö‚ğŠm”F‚µ‚½‚¢" }
+          { label: "ä¼‘æš‡ãƒ»æ¬ å¸­ã®æ‰‹ç¶šã", query: "ä¼‘æš‡ãƒ»æ¬ å¸­ã®æ‰‹ç¶šãã«é–¢ã™ã‚‹è¦ç¨‹ã‚’æ•™ãˆã¦" },
+          { label: "å‡ºå¼µæ—…è²»ãƒ»çµŒè²»ç²¾ç®—", query: "å‡ºå¼µæ—…è²»ã‚„çµŒè²»ç²¾ç®—ã®ãƒ«ãƒ¼ãƒ«ã‚’ã¾ã¨ã‚ã¦" },
+          { label: "æƒ…å ±ã‚»ã‚­ãƒ¥ãƒªãƒ†ã‚£è¦ç¨‹", query: "æƒ…å ±ã‚»ã‚­ãƒ¥ãƒªãƒ†ã‚£ã‚„ã‚¢ã‚«ã‚¦ãƒ³ãƒˆç®¡ç†ã®è¦ç¨‹ã‚’ç¢ºèªã—ãŸã„" }
         ],
-        tooLong: "¿–â‚Í1000•¶šˆÈ“à‚Å“ü—Í‚µ‚Ä‚­‚¾‚³‚¢B",
-        netError: "’ÊMƒGƒ‰[‚ª”­¶‚µ‚Ü‚µ‚½Bƒlƒbƒgƒ[ƒNÚ‘±‚ğŠm”F‚µ‚ÄÄ“x‚¨‚µ‚­‚¾‚³‚¢B",
-        emptyReply: "‰“š‚ğæ“¾‚Å‚«‚Ü‚¹‚ñ‚Å‚µ‚½B"
+        tooLong: "è³ªå•ã¯1000æ–‡å­—ä»¥å†…ã§å…¥åŠ›ã—ã¦ãã ã•ã„ã€‚",
+        netError: "é€šä¿¡ã‚¨ãƒ©ãƒ¼ãŒç™ºç”Ÿã—ã¾ã—ãŸã€‚ãƒãƒƒãƒˆãƒ¯ãƒ¼ã‚¯æ¥ç¶šã‚’ç¢ºèªã—ã¦å†åº¦ãŠè©¦ã—ãã ã•ã„ã€‚",
+        emptyReply: "å¿œç­”ã‚’å–å¾—ã§ãã¾ã›ã‚“ã§ã—ãŸã€‚"
       },
       en: {
         speechLang: "en-US",
@@ -294,22 +294,22 @@
       },
       zh: {
         speechLang: "zh-CN",
-        title: "Z“à’q”\•è",
-        subtitle: "Z“à?Í§“x—^è™e?õ•è",
-        ttsOn: "?? ˜N???",
-        ttsOff: "?? ˜N???",
-        clear: "´‹ó??",
-        placeholder: "??“ü?˜°Z“à?Íˆ½è™e“I??i1000šˆÈ“àj...",
+        title: "æ ¡å†…æ™ºèƒ½åŠ©æ‰‹",
+        subtitle: "æ ¡å†…?ç« åˆ¶åº¦ä¸æ‰‹å†Œ?ç´¢åŠ©æ‰‹",
+        ttsOn: "?? æœ—???",
+        ttsOff: "?? æœ—???",
+        clear: "æ¸…ç©º??",
+        placeholder: "??å…¥?äºæ ¡å†…?ç« æˆ–æ‰‹å†Œçš„??ï¼ˆ1000å­—ä»¥å†…ï¼‰...",
         listening: "???...",
-        welcome: "?DI\n‰ä«ª˜Z“à?Í§“x˜aè™e‰ñ“š?“I??B?–ç‰ÂˆÈg—p‰º•û“Ií???ˆ½?‰¹?“üB",
+        welcome: "?å¥½ï¼\næˆ‘å°†æ ¹æ®æ ¡å†…?ç« åˆ¶åº¦å’Œæ‰‹å†Œå›ç­”?çš„??ã€‚?ä¹Ÿå¯ä»¥ä½¿ç”¨ä¸‹æ–¹çš„å¸¸???æˆ–?éŸ³?å…¥ã€‚",
         chips: [
-          { label: "?˜ï—^ã‹Îè?", query: "??‰ä?˜°?˜ï˜aã‹Îè?“I?’èB" },
-          { label: "o·—·?—^??", query: "???o·—·?˜a????“I??B" },
-          { label: "M‘§ˆÀ‘S?’è", query: "‰ä‘z???˜°M‘§ˆÀ‘S˜a?†ŠÇ—“I?’èB" }
+          { label: "?å‡ä¸ç¼ºå‹¤æ‰‹?", query: "?å‘Š?æˆ‘?äº?å‡å’Œç¼ºå‹¤æ‰‹?çš„?å®šã€‚" },
+          { label: "å‡ºå·®æ—…?ä¸??", query: "???å‡ºå·®æ—…?å’Œ????çš„??ã€‚" },
+          { label: "ä¿¡æ¯å®‰å…¨?å®š", query: "æˆ‘æƒ³???äºä¿¡æ¯å®‰å…¨å’Œ?å·ç®¡ç†çš„?å®šã€‚" }
         ],
-        tooLong: "??“ü1000šˆÈ“à“I??B",
-        netError: "?¶’ÊM??C???ã¤??Ú@d?B",
-        emptyReply: "–¢”\?æ‰ñ?B"
+        tooLong: "??å…¥1000å­—ä»¥å†…çš„??ã€‚",
+        netError: "?ç”Ÿé€šä¿¡??ï¼Œ???ç½‘??æ¥åé‡?ã€‚",
+        emptyReply: "æœªèƒ½?å–å›?ã€‚"
       },
       ko: {
         speechLang: "ko-KR",
@@ -322,8 +322,8 @@
         listening: "??? ???...",
         welcome: "?????!\n??? ?? ??? ???? ???? ??? ??? ????. ?? ?? ??? ?? ??? ???? ? ????.",
         chips: [
-          { label: "??E?? ??", query: "?? ? ?? ??? ?? ??? ?????." },
-          { label: "?? ??E?? ??", query: "?? ?? ? ?? ?? ??? ??? ???." },
+          { label: "??ãƒ»?? ??", query: "?? ? ?? ??? ?? ??? ?????." },
+          { label: "?? ??ãƒ»?? ??", query: "?? ?? ? ?? ?? ??? ??? ???." },
           { label: "?? ?? ??", query: "?? ?? ? ?? ?? ??? ???? ????." }
         ],
         tooLong: "??? 1,000? ??? ??? ???.",
@@ -356,7 +356,7 @@
     let recognition = null;
     let isRecording = false;
 
-    // 1. ‹N“®‚Ì‰Šú•\¦EŒ¾Œê•œŒ³
+    // 1. èµ·å‹•æ™‚ã®åˆæœŸè¡¨ç¤ºãƒ»è¨€èªå¾©å…ƒ
     window.addEventListener("DOMContentLoaded", () => {
       const savedLang = localStorage.getItem("chat_lang");
       if (savedLang && I18N[savedLang]) {
@@ -381,7 +381,7 @@
         recognition.lang = I18N[lang].speechLang;
       }
 
-      // ‰Šúó‘ÔiƒƒbƒZ[ƒW‚ª1Œ‚Ì‚İj‚È‚çƒEƒFƒ‹ƒJƒ€ƒƒbƒZ[ƒW‚à‘I‘ğŒ¾Œê‚ÉXV
+      // åˆæœŸçŠ¶æ…‹ï¼ˆãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ãŒ1ä»¶ã®ã¿ï¼‰ãªã‚‰ã‚¦ã‚§ãƒ«ã‚«ãƒ ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚‚é¸æŠè¨€èªã«æ›´æ–°
       const box = document.getElementById("chat-box");
       if (box.children.length === 1) {
         box.innerHTML = "";
@@ -414,7 +414,7 @@
       appendBotMessage(I18N[currentLang].welcome);
     }
 
-    // 2. Web Speech APIi‰¹º“ü—ÍE‰¹ºo—Íj
+    // 2. Web Speech APIï¼ˆéŸ³å£°å…¥åŠ›ãƒ»éŸ³å£°å‡ºåŠ›ï¼‰
     function initSpeechRecognition() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
@@ -497,7 +497,7 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // 3. UI‘€ìEƒƒbƒZ[ƒW‘—óM
+    // 3. UIæ“ä½œãƒ»ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸é€å—ä¿¡
     function autoResize(textarea) {
       textarea.style.height = "auto";
       textarea.style.height = Math.min(textarea.scrollHeight, 110) + "px";
