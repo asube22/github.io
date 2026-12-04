@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>東京工芸大学チャットボット</title>
+  <title>学内チャットボット</title>
   <style>
     :root {
       --primary: #1a73e8;
@@ -221,13 +221,13 @@
       </div>
       <div class="header-right">
         <select id="lang-select" class="lang-select" onchange="changeLanguage(this.value)" title="Language">
-          <option value="ja">?? 日本語</option>
-          <option value="en">?? English</option>
-          <option value="zh">?? 中文</option>
-          <option value="ko">?? ???</option>
-          <option value="vi">?? Ti?ng Vi?t</option>
+          <option value="ja">🌐 日本語</option>
+          <option value="en">🌐 English</option>
+          <option value="zh">🌐 中文</option>
+          <option value="ko">🌐 한국어</option>
+          <option value="vi">🌐 Tiếng Việt</option>
         </select>
-        <button id="tts-toggle" class="pill-btn" onclick="toggleTTS()">?? 読み上げOFF</button>
+        <button id="tts-toggle" class="pill-btn" onclick="toggleTTS()">🔇 読み上げOFF</button>
         <button id="clear-btn" class="pill-btn" onclick="clearChat()">履歴クリア</button>
       </div>
     </header>
@@ -241,9 +241,9 @@
     </div>
 
     <div id="input-area">
-      <button id="mic-btn" class="circle-btn" onclick="toggleVoiceInput()" title="音声入力">??</button>
+      <button id="mic-btn" class="circle-btn" onclick="toggleVoiceInput()" title="音声入力">🎤</button>
       <textarea id="msg-input" rows="1" maxlength="1000" placeholder="学内規程やルールについて質問する..." oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
-      <button id="send-btn" class="circle-btn" onclick="sendMessage()" title="送信">?</button>
+      <button id="send-btn" class="circle-btn" onclick="sendMessage()" title="送信">➤</button>
     </div>
   </div>
 
@@ -258,8 +258,8 @@
         speechLang: "ja-JP",
         title: "学内チャットボット",
         subtitle: "学内規程・マニュアル検索アシスタント",
-        ttsOn: "?? 読み上げON",
-        ttsOff: "?? 読み上げOFF",
+        ttsOn: "🔊 読み上げON",
+        ttsOff: "🔇 読み上げOFF",
         clear: "履歴クリア",
         placeholder: "学内規程やルールについて質問する（1000文字以内）...",
         listening: "お話しください...",
@@ -277,8 +277,8 @@
         speechLang: "en-US",
         title: "Campus Chatbot",
         subtitle: "Rules & Manuals Search Assistant",
-        ttsOn: "?? Voice ON",
-        ttsOff: "?? Voice OFF",
+        ttsOn: "🔊 Voice ON",
+        ttsOff: "🔇 Voice OFF",
         clear: "Clear",
         placeholder: "Ask about campus rules or manuals (max 1000 chars)...",
         listening: "Listening...",
@@ -295,59 +295,59 @@
       zh: {
         speechLang: "zh-CN",
         title: "校内智能助手",
-        subtitle: "校内?章制度与手册?索助手",
-        ttsOn: "?? 朗???",
-        ttsOff: "?? 朗???",
-        clear: "清空??",
-        placeholder: "??入?于校内?章或手册的??（1000字以内）...",
-        listening: "???...",
-        welcome: "?好！\n我将根据校内?章制度和手册回答?的??。?也可以使用下方的常???或?音?入。",
+        subtitle: "校内规章制度与手册检索助手",
+        ttsOn: "🔊 朗读开启",
+        ttsOff: "🔇 朗读关闭",
+        clear: "清空记录",
+        placeholder: "请输入关于校内规章或手册的问题（1000字以内）...",
+        listening: "请说话...",
+        welcome: "您好！\n我将根据校内规章制度和手册回答您的问题。您也可以使用下方的常见问题或语音输入。",
         chips: [
-          { label: "?假与缺勤手?", query: "?告?我?于?假和缺勤手?的?定。" },
-          { label: "出差旅?与??", query: "???出差旅?和????的??。" },
-          { label: "信息安全?定", query: "我想???于信息安全和?号管理的?定。" }
+          { label: "请假与缺勤手续", query: "请告诉我关于请假和缺勤手续的规定。" },
+          { label: "出差旅费与报销", query: "请总结出差旅费和经费报销的规则。" },
+          { label: "信息安全规定", query: "我想确认关于信息安全和账号管理的规定。" }
         ],
-        tooLong: "??入1000字以内的??。",
-        netError: "?生通信??，???网??接后重?。",
-        emptyReply: "未能?取回?。"
+        tooLong: "请输入1000字以内的问题。",
+        netError: "发生通信错误，请检查网络连接后重试。",
+        emptyReply: "未能获取回复。"
       },
       ko: {
         speechLang: "ko-KR",
-        title: "?? ??",
-        subtitle: "?? ?? ? ??? ?? ?????",
-        ttsOn: "?? ???? ON",
-        ttsOff: "?? ???? OFF",
-        clear: "?? ??",
-        placeholder: "?? ???? ??? ?? ????? (1000? ??)...",
-        listening: "??? ???...",
-        welcome: "?????!\n??? ?? ??? ???? ???? ??? ??? ????. ?? ?? ??? ?? ??? ???? ? ????.",
+        title: "교내 챗봇",
+        subtitle: "교내 규정 및 매뉴얼 검색 어시스턴트",
+        ttsOn: "🔊 음성읽기 ON",
+        ttsOff: "🔇 음성읽기 OFF",
+        clear: "기록 삭제",
+        placeholder: "교내 규정이나 규칙에 대해 질문하세요 (1000자 이내)...",
+        listening: "말씀해 주세요...",
+        welcome: "안녕하세요!\n등록된 교내 규정과 매뉴얼을 바탕으로 질문에 답변해 드립니다. 아래 질문 예시나 음성 입력도 이용하실 수 있습니다.",
         chips: [
-          { label: "??・?? ??", query: "?? ? ?? ??? ?? ??? ?????." },
-          { label: "?? ??・?? ??", query: "?? ?? ? ?? ?? ??? ??? ???." },
-          { label: "?? ?? ??", query: "?? ?? ? ?? ?? ??? ???? ????." }
+          { label: "휴가·결석 절차", query: "휴가 및 결석 절차에 관한 규정을 알려주세요." },
+          { label: "출장 여비·경비 정산", query: "출장 여비 및 경비 정산 규칙을 요약해 주세요." },
+          { label: "정보 보안 규정", query: "정보 보안 및 계정 관리 규정을 확인하고 싶습니다." }
         ],
-        tooLong: "??? 1,000? ??? ??? ???.",
-        netError: "?? ??? ??????. ???? ??? ??? ? ?? ??? ???.",
-        emptyReply: "??? ??? ? ????."
+        tooLong: "질문은 1,000자 이내로 입력해 주세요.",
+        netError: "통신 오류가 발생했습니다. 네트워크 연결을 확인한 후 다시 시도해 주세요.",
+        emptyReply: "응답을 가져올 수 없습니다."
       },
       vi: {
         speechLang: "vi-VN",
-        title: "Chatbot N?i B?",
-        subtitle: "Tr? ly tra c?u quy ??nh & h??ng d?n",
-        ttsOn: "?? ??c: B?T",
-        ttsOff: "?? ??c: T?T",
-        clear: "Xoa l?ch s?",
-        placeholder: "??t cau h?i v? quy ??nh ho?c h??ng d?n (t?i ?a 1000 ky t?)...",
-        listening: "?ang nghe...",
-        welcome: "Xin chao!\nToi s? gi?i ?ap th?c m?c d?a tren cac quy ??nh va tai li?u h??ng d?n trong tr??ng. B?n c?ng co th? ch?n cau h?i g?i y ben d??i ho?c nh?p b?ng gi?ng noi.",
+        title: "Chatbot Nội Bộ",
+        subtitle: "Trợ lý tra cứu quy định & hướng dẫn",
+        ttsOn: "🔊 Đọc: BẬT",
+        ttsOff: "🔇 Đọc: TẮT",
+        clear: "Xóa lịch sử",
+        placeholder: "Đặt câu hỏi về quy định hoặc hướng dẫn (tối đa 1000 ký tự)...",
+        listening: "Đang nghe...",
+        welcome: "Xin chào!\nTôi sẽ giải đáp thắc mắc dựa trên các quy định và tài liệu hướng dẫn trong trường. Bạn cũng có thể chọn câu hỏi gợi ý bên dưới hoặc nhập bằng giọng nói.",
         chips: [
-          { label: "Th? t?c ngh? phep", query: "Hay cho bi?t quy ??nh v? th? t?c xin ngh? phep ho?c v?ng m?t." },
-          { label: "Cong tac phi & Chi phi", query: "Tom t?t quy ??nh v? cong tac phi va thanh toan chi phi." },
-          { label: "Quy ??nh b?o m?t", query: "Toi mu?n ki?m tra quy ??nh v? b?o m?t thong tin va qu?n ly tai kho?n." }
+          { label: "Thủ tục nghỉ phép", query: "Hãy cho biết quy định về thủ tục xin nghỉ phép hoặc vắng mặt." },
+          { label: "Công tác phí & Chi phí", query: "Tóm tắt quy định về công tác phí và thanh toán chi phí." },
+          { label: "Quy định bảo mật", query: "Tôi muốn kiểm tra quy định về bảo mật thông tin và quản lý tài khoản." }
         ],
-        tooLong: "Vui long nh?p cau h?i trong vong 1.000 ky t?.",
-        netError: "?a x?y ra l?i k?t n?i. Vui long ki?m tra m?ng va th? l?i.",
-        emptyReply: "Khong th? nh?n ph?n h?i."
+        tooLong: "Vui lòng nhập câu hỏi trong vòng 1.000 ký tự.",
+        netError: "Đã xảy ra lỗi kết nối. Vui lòng kiểm tra mạng và thử lại.",
+        emptyReply: "Không thể nhận phản hồi."
       }
     };
 
