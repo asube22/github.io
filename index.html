@@ -21,7 +21,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans", "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg-outer);
       color: var(--text-main);
       height: 100dvh;
@@ -30,7 +30,6 @@
       justify-content: center;
     }
 
-    /* チャット画面全体 */
     #chat-screen {
       display: flex;
       flex-direction: column;
@@ -63,21 +62,22 @@
     }
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
+    .lang-wrapper {
+      display: flex; align-items: center;
+      background: #f1f5f9; border: 1px solid var(--border-color);
+      border-radius: 20px; padding: 0 8px;
+    }
+    .lang-wrapper svg { width: 15px; height: 15px; color: var(--primary); flex-shrink: 0; }
     .lang-select {
-      background: #f1f5f9;
-      border: 1px solid var(--border-color);
+      background: transparent;
+      border: none;
       color: var(--text-main);
-      padding: 6px 8px;
-      border-radius: 20px;
+      padding: 6px 4px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       outline: none;
-      transition: 0.15s;
-    }
-    .lang-select:hover, .lang-select:focus {
-      border-color: var(--primary);
-      background: #ffffff;
+      max-width: 145px;
     }
 
     .pill-btn {
@@ -89,12 +89,13 @@
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 4px;
       transition: 0.15s;
       white-space: nowrap;
     }
+    .pill-btn svg { width: 15px; height: 15px; }
     .pill-btn:hover { background: #e2e8f0; }
     .pill-btn.active {
       background: var(--primary-light);
@@ -189,8 +190,9 @@
     .circle-btn {
       width: 42px; height: 42px; border-radius: 50%; border: none; flex-shrink: 0;
       display: flex; justify-content: center; align-items: center;
-      font-size: 1.15rem; cursor: pointer; transition: 0.15s;
+      cursor: pointer; transition: 0.15s;
     }
+    .circle-btn svg { width: 20px; height: 20px; }
     #mic-btn { background: #f1f5f9; color: var(--text-main); }
     #mic-btn:hover { background: #e2e8f0; }
     #mic-btn.recording { background: #dc2626; color: #ffffff; animation: pulse 1.2s infinite; }
@@ -204,10 +206,10 @@
       100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 520px) {
       .header-left span { display: none; }
       .pill-btn { padding: 6px 8px; font-size: 0.74rem; }
-      .lang-select { padding: 6px 6px; font-size: 0.74rem; }
+      .lang-select { max-width: 115px; font-size: 0.74rem; }
     }
   </style>
 </head>
@@ -220,14 +222,33 @@
         <span id="ui-subtitle">学内規程・マニュアル検索アシスタント</span>
       </div>
       <div class="header-right">
-        <select id="lang-select" class="lang-select" onchange="changeLanguage(this.value)" title="Language">
-          <option value="ja">🌐 日本語</option>
-          <option value="en">🌐 English</option>
-          <option value="zh">🌐 中文</option>
-          <option value="ko">🌐 한국어</option>
-          <option value="vi">🌐 Tiếng Việt</option>
-        </select>
-        <button id="tts-toggle" class="pill-btn" onclick="toggleTTS()">🔇 読み上げOFF</button>
+        <div class="lang-wrapper" title="Language">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <select id="lang-select" class="lang-select" onchange="changeLanguage(this.value)">
+            <option value="ja">日本語</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文 (香港/台灣)</option>
+            <option value="ko">한국어</option>
+            <option value="en">English</option>
+            <option value="my">မြန်မာ (Myanmar)</option>
+            <option value="mn">Монгол (Mongolian)</option>
+            <option value="vi">Tiếng Việt</option>
+            <option value="tl">Filipino (Tagalog)</option>
+            <option value="ne">नेपाली (Nepali)</option>
+            <option value="ms">Bahasa Melayu</option>
+            <option value="kk-ru">Қазақша / Русский</option>
+            <option value="fr">Français</option>
+            <option value="id">Bahasa Indonesia</option>
+            <option value="es">Español</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="ar">العربية (Arabic)</option>
+          </select>
+        </div>
+        <button id="tts-toggle" class="pill-btn" onclick="toggleTTS()"></button>
         <button id="clear-btn" class="pill-btn" onclick="clearChat()">履歴クリア</button>
       </div>
     </header>
@@ -241,9 +262,21 @@
     </div>
 
     <div id="input-area">
-      <button id="mic-btn" class="circle-btn" onclick="toggleVoiceInput()" title="音声入力">🎤</button>
+      <button id="mic-btn" class="circle-btn" onclick="toggleVoiceInput()" title="Voice Input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </button>
       <textarea id="msg-input" rows="1" maxlength="1000" placeholder="学内規程やルールについて質問する..." oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
-      <button id="send-btn" class="circle-btn" onclick="sendMessage()" title="送信">➤</button>
+      <button id="send-btn" class="circle-btn" onclick="sendMessage()" title="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
     </div>
   </div>
 
@@ -252,18 +285,17 @@
     const GAS_API_URL = "https://script.google.com/macros/s/あなたのGAS_ID/exec";
     const MAX_MESSAGE_LENGTH = 1000;
 
-    // 5言語UI辞書データ
+    const SVG_VOL_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+    const SVG_VOL_ON  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
+
+    // 全17言語（20カ国・地域対応）UI辞書
     const I18N = {
-      ja: {
-        speechLang: "ja-JP",
-        title: "学内チャットボット",
-        subtitle: "学内規程・マニュアル検索アシスタント",
-        ttsOn: "🔊 読み上げON",
-        ttsOff: "🔇 読み上げOFF",
-        clear: "履歴クリア",
-        placeholder: "学内規程やルールについて質問する（1000文字以内）...",
-        listening: "お話しください...",
-        welcome: "こんにちは！\n格納されている学内規程やマニュアルをもとに質問にお答えします。下の質問例やマイクからの音声入力もご利用いただけます。",
+      "ja": {
+        speechLang: "ja-JP", dir: "ltr",
+        title: "学内チャットボット", subtitle: "学内規程・マニュアル検索アシスタント",
+        ttsOn: "読み上げON", ttsOff: "読み上げOFF", clear: "履歴クリア",
+        placeholder: "学内規程やルールについて質問する（1000文字以内）...", listening: "お話しください...",
+        welcome: "こんにちは！\n格納されている学内規程やマニュアルをもとに質問にお答えします。下の質問例や音声入力もご利用いただけます。",
         chips: [
           { label: "休暇・欠席の手続き", query: "休暇・欠席の手続きに関する規程を教えて" },
           { label: "出張旅費・経費精算", query: "出張旅費や経費精算のルールをまとめて" },
@@ -273,34 +305,11 @@
         netError: "通信エラーが発生しました。ネットワーク接続を確認して再度お試しください。",
         emptyReply: "応答を取得できませんでした。"
       },
-      en: {
-        speechLang: "en-US",
-        title: "Campus Chatbot",
-        subtitle: "Rules & Manuals Search Assistant",
-        ttsOn: "🔊 Voice ON",
-        ttsOff: "🔇 Voice OFF",
-        clear: "Clear",
-        placeholder: "Ask about campus rules or manuals (max 1000 chars)...",
-        listening: "Listening...",
-        welcome: "Hello!\nI answer questions based on campus rules and manuals. You can also use the sample questions below or voice input.",
-        chips: [
-          { label: "Leave & Absence", query: "Please explain the rules and procedures for leave or absence." },
-          { label: "Travel & Expenses", query: "Summarize the rules for business travel expenses and reimbursement." },
-          { label: "Info Security Rules", query: "What are the rules regarding information security and account management?" }
-        ],
-        tooLong: "Please enter your question within 1,000 characters.",
-        netError: "A network error occurred. Please check your connection and try again.",
-        emptyReply: "Could not retrieve a response."
-      },
-      zh: {
-        speechLang: "zh-CN",
-        title: "校内智能助手",
-        subtitle: "校内规章制度与手册检索助手",
-        ttsOn: "🔊 朗读开启",
-        ttsOff: "🔇 朗读关闭",
-        clear: "清空记录",
-        placeholder: "请输入关于校内规章或手册的问题（1000字以内）...",
-        listening: "请说话...",
+      "zh-CN": {
+        speechLang: "zh-CN", dir: "ltr",
+        title: "校内智能助手", subtitle: "校内规章制度与手册检索助手",
+        ttsOn: "朗读开启", ttsOff: "朗读关闭", clear: "清空记录",
+        placeholder: "请输入关于校内规章或手册的问题（1000字以内）...", listening: "请说话...",
         welcome: "您好！\n我将根据校内规章制度和手册回答您的问题。您也可以使用下方的常见问题或语音输入。",
         chips: [
           { label: "请假与缺勤手续", query: "请告诉我关于请假和缺勤手续的规定。" },
@@ -311,15 +320,26 @@
         netError: "发生通信错误，请检查网络连接后重试。",
         emptyReply: "未能获取回复。"
       },
-      ko: {
-        speechLang: "ko-KR",
-        title: "교내 챗봇",
-        subtitle: "교내 규정 및 매뉴얼 검색 어시스턴트",
-        ttsOn: "🔊 음성읽기 ON",
-        ttsOff: "🔇 음성읽기 OFF",
-        clear: "기록 삭제",
-        placeholder: "교내 규정이나 규칙에 대해 질문하세요 (1000자 이내)...",
-        listening: "말씀해 주세요...",
+      "zh-TW": {
+        speechLang: "zh-TW", dir: "ltr",
+        title: "校內智能助手", subtitle: "校內規章制度與手冊檢索助手",
+        ttsOn: "朗讀開啟", ttsOff: "朗讀關閉", clear: "清除紀錄",
+        placeholder: "請輸入關於校內規章或手冊的問題（1000字以內）...", listening: "請說話...",
+        welcome: "您好！\n我將根據校內規章制度與手冊回答您的問題。您也可以使用下方的常見問題或語音輸入。",
+        chips: [
+          { label: "請假與缺勤手續", query: "請告訴我關於請假和缺勤手續的規定。" },
+          { label: "出差旅費與報銷", query: "請總結出差旅費和經費報銷的規則。" },
+          { label: "資訊安全規定", query: "我想確認關於資訊安全和帳號管理的規定。" }
+        ],
+        tooLong: "請輸入1000字以內的問題。",
+        netError: "發生通訊錯誤，請檢查網路連線後再試。",
+        emptyReply: "未能取得回覆。"
+      },
+      "ko": {
+        speechLang: "ko-KR", dir: "ltr",
+        title: "교내 챗봇", subtitle: "교내 규정 및 매뉴얼 검색 어시스턴트",
+        ttsOn: "음성읽기 ON", ttsOff: "음성읽기 OFF", clear: "기록 삭제",
+        placeholder: "교내 규정이나 규칙에 대해 질문하세요 (1000자 이내)...", listening: "말씀해 주세요...",
         welcome: "안녕하세요!\n등록된 교내 규정과 매뉴얼을 바탕으로 질문에 답변해 드립니다. 아래 질문 예시나 음성 입력도 이용하실 수 있습니다.",
         chips: [
           { label: "휴가·결석 절차", query: "휴가 및 결석 절차에 관한 규정을 알려주세요." },
@@ -330,15 +350,56 @@
         netError: "통신 오류가 발생했습니다. 네트워크 연결을 확인한 후 다시 시도해 주세요.",
         emptyReply: "응답을 가져올 수 없습니다."
       },
-      vi: {
-        speechLang: "vi-VN",
-        title: "Chatbot Nội Bộ",
-        subtitle: "Trợ lý tra cứu quy định & hướng dẫn",
-        ttsOn: "🔊 Đọc: BẬT",
-        ttsOff: "🔇 Đọc: TẮT",
-        clear: "Xóa lịch sử",
-        placeholder: "Đặt câu hỏi về quy định hoặc hướng dẫn (tối đa 1000 ký tự)...",
-        listening: "Đang nghe...",
+      "en": {
+        speechLang: "en-US", dir: "ltr",
+        title: "Campus Chatbot", subtitle: "Rules & Manuals Search Assistant",
+        ttsOn: "Voice ON", ttsOff: "Voice OFF", clear: "Clear",
+        placeholder: "Ask about campus rules or manuals (max 1000 chars)...", listening: "Listening...",
+        welcome: "Hello!\nI answer questions based on campus rules and manuals. You can also use the sample questions below or voice input.",
+        chips: [
+          { label: "Leave & Absence", query: "Please explain the rules and procedures for leave or absence." },
+          { label: "Travel & Expenses", query: "Summarize the rules for business travel expenses and reimbursement." },
+          { label: "Info Security Rules", query: "What are the rules regarding information security and account management?" }
+        ],
+        tooLong: "Please enter your question within 1,000 characters.",
+        netError: "A network error occurred. Please check your connection and try again.",
+        emptyReply: "Could not retrieve a response."
+      },
+      "my": {
+        speechLang: "my-MM", dir: "ltr",
+        title: "ကျောင်းတွင်း Chatbot", subtitle: "စည်းမျဉ်းနှင့် လမ်းညွှန်ရှာဖွေရေး အကူ",
+        ttsOn: "အသံဖွင့်", ttsOff: "အသံပိတ်", clear: "ရှင်းလင်းမည်",
+        placeholder: "ကျောင်းစည်းမျဉ်းများအကြောင်း မေးမြန်းပါ (စာလုံး ၁၀၀၀ အတွင်း)...", listening: "ပြောပါ...",
+        welcome: "မင်္ဂလာပါ!\nကျောင်းတွင်း စည်းမျဉ်းစည်းကမ်းများနှင့် လမ်းညွှန်စာအုပ်များအပေါ် အခြေခံ၍ ဖြေကြားပေးပါမည်။ အောက်ပါ နမူနာမေးခွန်းများကိုလည်း အသုံးပြုနိုင်ပါသည်။",
+        chips: [
+          { label: "ခွင့်ယူခြင်းဆိုင်ရာ စည်းကမ်း", query: "ခွင့်ယူခြင်းနှင့် ပျက်ကွက်ခြင်းဆိုင်ရာ လုပ်ထုံးလုပ်နည်းများကို ရှင်းပြပါ။" },
+          { label: "ခရီးစရိတ်နှင့် ကုန်ကျစရိတ်", query: "ခရီးစရိတ်နှင့် အသုံးစရိတ် ပြန်လည်ထုတ်ယူခြင်း စည်းမျဉ်းများကို အကျဉ်းချုပ်ပြောပြပါ။" },
+          { label: "သတင်းအချက်အလက် လုံခြုံရေး", query: "သတင်းအချက်အလက် လုံခြုံရေးနှင့် အကောင့်စီမံခန့်ခွဲမှု စည်းမျဉ်းများကို သိလိုပါသည်။" }
+        ],
+        tooLong: "ကျေးဇူးပြု၍ စာလုံးရေ ၁,၀၀၀ အတွင်းသာ ရိုက်ထည့်ပါ။",
+        netError: "ကွန်ရက်ချိတ်ဆက်မှု အမှားအယွင်း ဖြစ်ပွားပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။",
+        emptyReply: "အဖြေမရရှိနိုင်ပါ။"
+      },
+      "mn": {
+        speechLang: "mn-MN", dir: "ltr",
+        title: "Сургуулийн Чатбот", subtitle: "Дотоод дүрэм, гарын авлага хайх туслах",
+        ttsOn: "Дуу ON", ttsOff: "Дуу OFF", clear: "Цэвэрлэх",
+        placeholder: "Сургуулийн дүрэм, журмын талаар асуух (1000 тэмдэгт хүртэл)...", listening: "Ярина уу...",
+        welcome: "Сайн байна уу!\nСургуулийн дотоод дүрэм, гарын авлагад үндэслэн таны асуултад хариулна. Доорх жишээ асуултуудыг ашиглах боломжтой.",
+        chips: [
+          { label: "Чөлөө авах журам", query: "Чөлөө авах болон хичээл/ажил таслахтай холбоотой журмыг тайлбарлана уу." },
+          { label: "Томилолт, зардал", query: "Албан томилолтын зардал болон санхүүгийн тооцооны дүрмийг хураангуйлна уу." },
+          { label: "Мэдээллийн аюулгүй байдал", query: "Мэдээллийн аюулгүй байдал болон бүртгэлийн удирдлагын дүрмийг шалгамаар байна." }
+        ],
+        tooLong: "Асуултаа 1,000 тэмдэгтэд багтаан оруулна уу.",
+        netError: "Сүлжээний алдаа гарлаа. Холболтоо шалгаад дахин оролдоно уу.",
+        emptyReply: "Хариулт авч чадсангүй."
+      },
+      "vi": {
+        speechLang: "vi-VN", dir: "ltr",
+        title: "Chatbot Nội Bộ", subtitle: "Trợ lý tra cứu quy định & hướng dẫn",
+        ttsOn: "Đọc: BẬT", ttsOff: "Đọc: TẮT", clear: "Xóa lịch sử",
+        placeholder: "Đặt câu hỏi về quy định hoặc hướng dẫn (tối đa 1000 ký tự)...", listening: "Đang nghe...",
         welcome: "Xin chào!\nTôi sẽ giải đáp thắc mắc dựa trên các quy định và tài liệu hướng dẫn trong trường. Bạn cũng có thể chọn câu hỏi gợi ý bên dưới hoặc nhập bằng giọng nói.",
         chips: [
           { label: "Thủ tục nghỉ phép", query: "Hãy cho biết quy định về thủ tục xin nghỉ phép hoặc vắng mặt." },
@@ -348,6 +409,141 @@
         tooLong: "Vui lòng nhập câu hỏi trong vòng 1.000 ký tự.",
         netError: "Đã xảy ra lỗi kết nối. Vui lòng kiểm tra mạng và thử lại.",
         emptyReply: "Không thể nhận phản hồi."
+      },
+      "tl": {
+        speechLang: "fil-PH", dir: "ltr",
+        title: "Campus Chatbot", subtitle: "Katulong sa Paghahanap ng mga Patakaran",
+        ttsOn: "Boses: ON", ttsOff: "Boses: OFF", clear: "I-clear",
+        placeholder: "Magtanong tungkol sa mga patakaran ng kampus (max 1000 letra)...", listening: "Nakikinig...",
+        welcome: "Kumusta!\nSasagutin ko ang iyong mga tanong batay sa mga opisyal na patakaran at manwal ng kampus. Maaari mo ring gamitin ang mga halimbawang tanong sa ibaba.",
+        chips: [
+          { label: "Pagliban at Leave", query: "Ipaliwanag ang mga patakaran at proseso para sa pagliban o leave." },
+          { label: "Gastos sa Biyahe", query: "Ibuod ang mga patakaran para sa gastos sa paglalakbay at reimbursement." },
+          { label: "Seguridad ng Impormasyon", query: "Ano ang mga patakaran tungkol sa seguridad ng impormasyon at account?" }
+        ],
+        tooLong: "Mangyaring ilagay ang iyong tanong nang hindi hihigit sa 1,000 karakter.",
+        netError: "Nagkaroon ng error sa koneksyon. Pakisuri ang iyong internet at subukang muli.",
+        emptyReply: "Hindi makakuha ng tugon."
+      },
+      "ne": {
+        speechLang: "ne-NP", dir: "ltr",
+        title: "क्याम्पस च्याटबोट", subtitle: "नियम र निर्देशिका खोज सहायक",
+        ttsOn: "आवाज ON", ttsOff: "आवाज OFF", clear: "सफा गर्नुहोस्",
+        placeholder: "क्याम्पसका नियम वा निर्देशिका बारे सोध्नुहोस् (१००० अक्षर भित्र)...", listening: "सुन्दैछ...",
+        welcome: "नमस्ते!\nम क्याम्पसका नियम र निर्देशिकाहरूमा आधारित रहेर तपाईंको प्रश्नहरूको जवाफ दिनेछु। तलका नमुना प्रश्नहरू पनि प्रयोग गर्न सक्नुहुन्छ।",
+        chips: [
+          { label: "बिदा र अनुपस्थिति नियम", query: "बिदा वा अनुपस्थितिको प्रक्रिया सम्बन्धी नियमहरू बताउनुहोस्।" },
+          { label: "भ्रमण र खर्च नियम", query: "भ्रमण खर्च र भुक्तानी सम्बन्धी नियमहरू संक्षेपमा बताउनुहोस्।" },
+          { label: "सूचना सुरक्षा नियम", query: "म सूचना सुरक्षा र खाता व्यवस्थापन सम्बन्धी नियमहरू जान्न चाहन्छु।" }
+        ],
+        tooLong: "कृपया १,००० अक्षर भित्र आफ्नो प्रश्न लेख्नुहोस्।",
+        netError: "नेटवर्क त्रुटि भयो। कृपया जडान जाँच गरी पुनः प्रयास गर्नुहोस्।",
+        emptyReply: "जवाफ प्राप्त गर्न सकिएन।"
+      },
+      "ms": {
+        speechLang: "ms-MY", dir: "ltr",
+        title: "Chatbot Kampus", subtitle: "Pembantu Carian Peraturan & Manual",
+        ttsOn: "Suara ON", ttsOff: "Suara OFF", clear: "Padam",
+        placeholder: "Tanya tentang peraturan atau manual kampus (maks 1000 aksara)...", listening: "Mendengar...",
+        welcome: "Helo!\nSaya akan menjawab soalan berdasarkan peraturan dan manual kampus. Anda juga boleh menggunakan contoh soalan di bawah atau input suara.",
+        chips: [
+          { label: "Prosedur Cuti", query: "Sila terangkan peraturan dan prosedur untuk cuti atau ketidakhadiran." },
+          { label: "Perbelanjaan Perjalanan", query: "Ringkaskan peraturan untuk perbelanjaan perjalanan dan tuntutan bayaran balik." },
+          { label: "Keselamatan Maklumat", query: "Apakah peraturan berkaitan keselamatan maklumat dan pengurusan akaun?" }
+        ],
+        tooLong: "Sila masukkan soalan anda dalam had 1,000 aksara.",
+        netError: "Ralat rangkaian berlaku. Sila semak sambungan anda dan cuba lagi.",
+        emptyReply: "Tidak dapat memperoleh jawapan."
+      },
+      "kk-ru": {
+        speechLang: "ru-RU", dir: "ltr",
+        title: "Кампус Чат-бот", subtitle: "Поиск по правилам и инструкциям / Ережелерді іздеу",
+        ttsOn: "Озвучка ВКЛ", ttsOff: "Озвучка ВЫКЛ", clear: "Очистить",
+        placeholder: "Задайте вопрос о правилах / Ережелер туралы сұраңыз (до 1000 символов)...", listening: "Говорите / Айтыңыз...",
+        welcome: "Здравствуйте! / Сәлеметсіз бе!\nЯ отвечу на ваши вопросы на основе правил и инструкций кампуса. Вы можете писать на казахском или русском языке.",
+        chips: [
+          { label: "Отпуск и пропуски / Демалыс", query: "Расскажите о правилах оформления отпуска или отсутствия." },
+          { label: "Командировки и расходы", query: "Кратко изложите правила возмещения командировочных расходов." },
+          { label: "Инфобезопасность / Қауіпсіздік", query: "Какие действуют правила информационной безопасности и управления учетными записями?" }
+        ],
+        tooLong: "Пожалуйста, введите вопрос длиной не более 1000 символов.",
+        netError: "Ошибка сети. Проверьте подключение и повторите попытку.",
+        emptyReply: "Не удалось получить ответ."
+      },
+      "fr": {
+        speechLang: "fr-FR", dir: "ltr",
+        title: "Chatbot du Campus", subtitle: "Assistant de recherche des règlements et manuels",
+        ttsOn: "Lecture ON", ttsOff: "Lecture OFF", clear: "Effacer",
+        placeholder: "Posez une question sur les règlements du campus (max 1000 car.)...", listening: "Écoute en cours...",
+        welcome: "Bonjour !\nJe réponds à vos questions à partir des règlements et manuels du campus. Vous pouvez également utiliser les suggestions ci-dessous ou la saisie vocale.",
+        chips: [
+          { label: "Congés et absences", query: "Veuillez expliquer les règles et procédures concernant les congés ou absences." },
+          { label: "Frais de déplacement", query: "Résumez les règles relatives aux frais de déplacement et de remboursement." },
+          { label: "Sécurité informatique", query: "Quelles sont les règles concernant la sécurité de l'information et la gestion des comptes ?" }
+        ],
+        tooLong: "Veuillez saisir votre question en 1 000 caractères maximum.",
+        netError: "Une erreur réseau s'est produite. Veuillez vérifier votre connexion et réessayer.",
+        emptyReply: "Impossible d'obtenir une réponse."
+      },
+      "id": {
+        speechLang: "id-ID", dir: "ltr",
+        title: "Chatbot Kampus", subtitle: "Asisten Pencarian Peraturan & Panduan",
+        ttsOn: "Suara ON", ttsOff: "Suara OFF", clear: "Hapus",
+        placeholder: "Tanyakan tentang peraturan atau panduan kampus (maks 1000 karakter)...", listening: "Mendengarkan...",
+        welcome: "Halo!\nSaya akan menjawab pertanyaan berdasarkan peraturan dan panduan resmi kampus. Anda juga dapat menggunakan contoh pertanyaan di bawah atau input suara.",
+        chips: [
+          { label: "Prosedur Cuti & Izin", query: "Jelaskan peraturan dan prosedur mengenai cuti atau ketidakhadiran." },
+          { label: "Biaya Perjalanan Dinas", query: "Ringkas peraturan mengenai biaya perjalanan dinas dan penggantian biaya." },
+          { label: "Keamanan Informasi", query: "Apa saja peraturan terkait keamanan informasi dan pengelolaan akun?" }
+        ],
+        tooLong: "Harap masukkan pertanyaan maksimal 1.000 karakter.",
+        netError: "Terjadi kesalahan jaringan. Periksa koneksi Anda dan coba lagi.",
+        emptyReply: "Tidak dapat memperoleh respons."
+      },
+      "es": {
+        speechLang: "es-ES", dir: "ltr",
+        title: "Chatbot del Campus", subtitle: "Asistente de búsqueda de reglamentos y manuales",
+        ttsOn: "Voz ON", ttsOff: "Voz OFF", clear: "Limpiar",
+        placeholder: "Pregunta sobre reglamentos o manuales del campus (máx. 1000 caracteres)...", listening: "Escuchando...",
+        welcome: "¡Hola!\nRespondo preguntas basándome en los reglamentos y manuales del campus. También puedes usar las preguntas sugeridas o la entrada de voz.",
+        chips: [
+          { label: "Permisos y ausencias", query: "Explica las normas y procedimientos para solicitar permisos o justificar ausencias." },
+          { label: "Viáticos y gastos", query: "Resume las normas sobre gastos de viaje y reembolsos." },
+          { label: "Seguridad informática", query: "¿Cuáles son las normas sobre seguridad de la información y gestión de cuentas?" }
+        ],
+        tooLong: "Por favor, escribe tu pregunta en un máximo de 1,000 caracteres.",
+        netError: "Ocurrió un error de red. Verifica tu conexión e inténtalo de nuevo.",
+        emptyReply: "No se pudo obtener una respuesta."
+      },
+      "bn": {
+        speechLang: "bn-BD", dir: "ltr",
+        title: "ক্যাম্পাস চ্যাটবট", subtitle: "ক্যাম্পাসের নিয়মাবলী ও ম্যানুয়াল অনুসন্ধান সহকারী",
+        ttsOn: "ভয়েস ON", ttsOff: "ভয়েস OFF", clear: "মুছে ফেলুন",
+        placeholder: "ক্যাম্পাসের নিয়ম বা ম্যানুয়াল সম্পর্কে প্রশ্ন করুন (সর্বোচ্চ ১০০০ অক্ষর)...", listening: "শুনছি...",
+        welcome: "নমস্কার / আসসালামু আলাইকুম!\nআমি ক্যাম্পাসের নিয়মাবলী এবং ম্যানুয়ালগুলোর ওপর ভিত্তি করে আপনার প্রশ্নের উত্তর দেব। নিচের নমুনা প্রশ্নগুলোও ব্যবহার করতে পারেন।",
+        chips: [
+          { label: "ছুটি ও অনুপস্থিতির নিয়ম", query: "ছুটি বা অনুপস্থিতির প্রক্রিয়া সংক্রান্ত নিয়মাবলী ব্যাখ্যা করুন।" },
+          { label: "ভ্রমণ ও খরচ পরিশোধ", query: "ভ্রমণ ব্যয় এবং খরচ পরিশোধের নিয়মাবলী সংক্ষেপে বলুন।" },
+          { label: "তথ্য নিরাপত্তা নিয়মাবলী", query: "তথ্য নিরাপত্তা এবং অ্যাকাউন্ট পরিচালনা সংক্রান্ত নিয়মাবলী জানতে চাই।" }
+        ],
+        tooLong: "অনুগ্রহ করে ১,০০০ অক্ষরের মধ্যে আপনার প্রশ্নটি লিখুন।",
+        netError: "নেটওয়ার্ক ত্রুটি ঘটেছে। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+        emptyReply: "উত্তর পাওয়া যায়নি।"
+      },
+      "ar": {
+        speechLang: "ar-SA", dir: "rtl",
+        title: "روبوت الدردشة الجامعي", subtitle: "مساعد البحث في اللوائح والأدلة الجامعية",
+        ttsOn: "القراءة: تشغيل", ttsOff: "القراءة: إيقاف", clear: "مسح السجل",
+        placeholder: "اسأل عن لوائح أو أدلة الجامعة (بحد أقصى 1000 حرف)...", listening: "جاري الاستماع...",
+        welcome: "مرحباً!\nأجيب عن استفساراتك بناءً على اللوائح والأدلة المعتمدة في الجامعة. يمكنك أيضاً استخدام الأسئلة المقترحة أدناه أو الإدخال الصوتي.",
+        chips: [
+          { label: "إجراءات الإجازة والغياب", query: "يرجى توضيح اللوائح والإجراءات الخاصة بالإجازات أو الغياب." },
+          { label: "نفقات السفر والمصاريف", query: "لخص قواعد نفقات السفر واسترداد المصاريف." },
+          { label: "لوائح أمن المعلومات", query: "ما هي اللوائح المتعلقة بأمن المعلومات وإدارة الحسابات؟" }
+        ],
+        tooLong: "يرجى إدخال سؤالك في حدود 1000 حرف.",
+        netError: "حدث خطأ في الاتصال. يرجى التحقق من الشبكة والمحاولة مرة أخرى.",
+        emptyReply: "تعذر الحصول على رد."
       }
     };
 
@@ -381,7 +577,6 @@
         recognition.lang = I18N[lang].speechLang;
       }
 
-      // 初期状態（メッセージが1件のみ）ならウェルカムメッセージも選択言語に更新
       const box = document.getElementById("chat-box");
       if (box.children.length === 1) {
         box.innerHTML = "";
@@ -395,13 +590,21 @@
       document.title = t.title;
       document.getElementById("ui-title").textContent = t.title;
       document.getElementById("ui-subtitle").textContent = t.subtitle;
-      document.getElementById("tts-toggle").textContent = isTTSEnabled ? t.ttsOn : t.ttsOff;
       document.getElementById("clear-btn").textContent = t.clear;
-      document.getElementById("msg-input").placeholder = t.placeholder;
+
+      const ttsBtn = document.getElementById("tts-toggle");
+      ttsBtn.innerHTML = (isTTSEnabled ? SVG_VOL_ON : SVG_VOL_OFF) + " " + (isTTSEnabled ? t.ttsOn : t.ttsOff);
+
+      const input = document.getElementById("msg-input");
+      input.placeholder = t.placeholder;
+      input.dir = t.dir || "ltr";
 
       t.chips.forEach((chip, idx) => {
         const el = document.getElementById("chip-" + idx);
-        if (el) el.textContent = chip.label;
+        if (el) {
+          el.textContent = chip.label;
+          el.dir = t.dir || "ltr";
+        }
       });
     }
 
@@ -458,7 +661,11 @@
         const input = document.getElementById("msg-input");
         input.value = "";
         autoResize(input);
-        recognition.start();
+        try {
+          recognition.start();
+        } catch (e) {
+          stopRecordingUI();
+        }
       }
     }
 
@@ -474,14 +681,14 @@
       const t = I18N[currentLang];
 
       if (isTTSEnabled) {
-        btn.textContent = t.ttsOn;
+        btn.innerHTML = SVG_VOL_ON + " " + t.ttsOn;
         btn.classList.add("active");
         if ("speechSynthesis" in window) {
           const unlock = new SpeechSynthesisUtterance("");
           window.speechSynthesis.speak(unlock);
         }
       } else {
-        btn.textContent = t.ttsOff;
+        btn.innerHTML = SVG_VOL_OFF + " " + t.ttsOff;
         btn.classList.remove("active");
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       }
@@ -579,8 +786,9 @@
       const box = document.getElementById("chat-box");
       const wrapper = document.createElement("div");
       wrapper.className = "msg-wrapper user";
+      const dir = I18N[currentLang].dir || "ltr";
       wrapper.innerHTML = `
-        <div class="msg-bubble">${escapeHtml(text)}</div>
+        <div class="msg-bubble" dir="${dir}">${escapeHtml(text)}</div>
         <div class="msg-time">${getCurrentTime()}</div>
       `;
       box.appendChild(wrapper);
@@ -591,8 +799,9 @@
       const box = document.getElementById("chat-box");
       const wrapper = document.createElement("div");
       wrapper.className = "msg-wrapper bot";
+      const dir = I18N[currentLang].dir || "ltr";
       wrapper.innerHTML = `
-        <div class="msg-bubble">${formatBotText(text)}</div>
+        <div class="msg-bubble" dir="${dir}">${formatBotText(text)}</div>
         <div class="msg-time">${getCurrentTime()}</div>
       `;
       box.appendChild(wrapper);
