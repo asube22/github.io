@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>学内チャットボット</title>
+  <title>東京工芸大学 学生向けチャットボット</title>
   <style>
     :root {
       --primary: #1a73e8;
@@ -218,8 +218,8 @@
   <div id="chat-screen">
     <header>
       <div class="header-left">
-        <h2 id="ui-title">学内チャットボット</h2>
-        <span id="ui-subtitle">学内規程・マニュアル検索アシスタント</span>
+        <h2 id="ui-title">東京工芸大学 学生サポートAI</h2>
+        <span id="ui-subtitle">学生便覧・履修要項・学内手続き検索アシスタント</span>
       </div>
       <div class="header-right">
         <div class="lang-wrapper" title="Language">
@@ -256,9 +256,9 @@
     <div id="chat-box"></div>
 
     <div id="quick-chips">
-      <button class="chip" id="chip-0" onclick="sendQuick(0)">休暇・欠席の手続き</button>
-      <button class="chip" id="chip-1" onclick="sendQuick(1)">出張旅費・経費精算</button>
-      <button class="chip" id="chip-2" onclick="sendQuick(2)">情報セキュリティ規程</button>
+      <button class="chip" id="chip-0" onclick="sendQuick(0)">履修登録・単位について</button>
+      <button class="chip" id="chip-1" onclick="sendQuick(1)">奨学金・授業料の納付</button>
+      <button class="chip" id="chip-2" onclick="sendQuick(2)">各種証明書・学生証・学割</button>
     </div>
 
     <div id="input-area">
@@ -270,7 +270,7 @@
           <line x1="8" y1="23" x2="16" y2="23"></line>
         </svg>
       </button>
-      <textarea id="msg-input" rows="1" maxlength="1000" placeholder="学内規程やルールについて質問する..." oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
+      <textarea id="msg-input" rows="1" maxlength="1000" placeholder="履修登録・奨学金・証明書などの手続きについて質問する..." oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
       <button id="send-btn" class="circle-btn" onclick="sendMessage()" title="Send">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -281,25 +281,25 @@
   </div>
 
   <script>
-    // ▼ 実際の運用環境に合わせて設定してください
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwxMU2ePylCQ1K9jeQdf_SB2hS2HXApK-obaQwVqqimLMuPVkLEXBZ06vP6YXJvSm5dlQ/exec";
+    // ▼ 実際の運用環境に合わせて設定してください（225行目）
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwVlcbxqqYpUAjXvQgXI71dRj_InEqSuIg6Wy1I-q5b2dlzUn17qtZhmrRl74QTrsllDg/exec";
     const MAX_MESSAGE_LENGTH = 1000;
 
     const SVG_VOL_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
     const SVG_VOL_ON  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
 
-    // 全17言語（20カ国・地域対応）UI辞書
+    // 全17言語（東京工芸大学 学生向け）UI辞書
     const I18N = {
       "ja": {
         speechLang: "ja-JP", dir: "ltr",
-        title: "学内チャットボット", subtitle: "学内規程・マニュアル検索アシスタント",
+        title: "東京工芸大学 学生サポートAI", subtitle: "学生便覧・履修要項・学内手続き検索アシスタント",
         ttsOn: "読み上げON", ttsOff: "読み上げOFF", clear: "履歴クリア",
-        placeholder: "学内規程やルールについて質問する（1000文字以内）...", listening: "お話しください...",
-        welcome: "こんにちは！\n格納されている学内規程やマニュアルをもとに質問にお答えします。下の質問例や音声入力もご利用いただけます。",
+        placeholder: "履修登録・奨学金・証明書などの手続きについて質問する（1000文字以内）...", listening: "お話しください...",
+        welcome: "こんにちは！東京工芸大学 学生サポートAIです。\n本学の学生便覧・履修要項・各種手続きマニュアルをもとに質問にお答えします。下の質問例や音声入力もご利用いただけます。",
         chips: [
-          { label: "休暇・欠席の手続き", query: "休暇・欠席の手続きに関する規程を教えて" },
-          { label: "出張旅費・経費精算", query: "出張旅費や経費精算のルールをまとめて" },
-          { label: "情報セキュリティ規程", query: "情報セキュリティやアカウント管理の規程を確認したい" }
+          { label: "履修登録・単位について", query: "履修登録の方法や単位修得・卒業要件に関するルールを教えて" },
+          { label: "奨学金・授業料の納付", query: "奨学金の申請手続きや授業料の納付・延納制度についてまとめて" },
+          { label: "各種証明書・学生証・学割", query: "在学証明書・成績証明書の発行方法や学割証の申請手順を確認したい" }
         ],
         tooLong: "質問は1000文字以内で入力してください。",
         netError: "通信エラーが発生しました。ネットワーク接続を確認して再度お試しください。",
@@ -307,14 +307,14 @@
       },
       "zh-CN": {
         speechLang: "zh-CN", dir: "ltr",
-        title: "校内智能助手", subtitle: "校内规章制度与手册检索助手",
+        title: "东京工艺大学 学生支持AI", subtitle: "学生手册・选课指南・校内手续检索助手",
         ttsOn: "朗读开启", ttsOff: "朗读关闭", clear: "清空记录",
-        placeholder: "请输入关于校内规章或手册的问题（1000字以内）...", listening: "请说话...",
-        welcome: "您好！\n我将根据校内规章制度和手册回答您的问题。您也可以使用下方的常见问题或语音输入。",
+        placeholder: "请输入关于选课、奖学金或证明书办理的问题（1000字以内）...", listening: "请说话...",
+        welcome: "您好！欢迎使用东京工艺大学学生支持AI。\n我将根据本校《学生便览》、选课指南及各类手续手册回答您的问题。您也可以使用下方的常见问题或语音输入。",
         chips: [
-          { label: "请假与缺勤手续", query: "请告诉我关于请假和缺勤手续的规定。" },
-          { label: "出差旅费与报销", query: "请总结出差旅费和经费报销的规则。" },
-          { label: "信息安全规定", query: "我想确认关于信息安全和账号管理的规定。" }
+          { label: "选课注册与学分要求", query: "请告诉我关于选课注册方法、学分取得及毕业要求的相关规定。" },
+          { label: "奖学金与学费缴纳", query: "请总结奖学金申请手续以及学费缴纳、延缓缴纳制度的规定。" },
+          { label: "各类证明书与学生证", query: "我想确认在学证明书、成绩单的开具方法以及学生优惠票的申请流程。" }
         ],
         tooLong: "请输入1000字以内的问题。",
         netError: "发生通信错误，请检查网络连接后重试。",
@@ -322,14 +322,14 @@
       },
       "zh-TW": {
         speechLang: "zh-TW", dir: "ltr",
-        title: "校內智能助手", subtitle: "校內規章制度與手冊檢索助手",
+        title: "東京工藝大學 學生支援AI", subtitle: "學生手冊・選課要項・校內手續檢索助手",
         ttsOn: "朗讀開啟", ttsOff: "朗讀關閉", clear: "清除紀錄",
-        placeholder: "請輸入關於校內規章或手冊的問題（1000字以內）...", listening: "請說話...",
-        welcome: "您好！\n我將根據校內規章制度與手冊回答您的問題。您也可以使用下方的常見問題或語音輸入。",
+        placeholder: "請輸入關於選課、獎學金或證明書申請的問題（1000字以內）...", listening: "請說話...",
+        welcome: "您好！歡迎使用東京工藝大學學生支援AI。\n我將根據本校《學生便覽》、選課要項及各類手續手冊回答您的問題。您也可以使用下方的常見問題或語音輸入。",
         chips: [
-          { label: "請假與缺勤手續", query: "請告訴我關於請假和缺勤手續的規定。" },
-          { label: "出差旅費與報銷", query: "請總結出差旅費和經費報銷的規則。" },
-          { label: "資訊安全規定", query: "我想確認關於資訊安全和帳號管理的規定。" }
+          { label: "選課註冊與學分規定", query: "請告訴我關於選課註冊方法、學分取得及畢業條件的相關規定。" },
+          { label: "獎學金與學費繳納", query: "請總結獎學金申請手續以及學費繳納、延緩繳納制度的規定。" },
+          { label: "各類證明書與學生證", query: "我想確認在學證明書、成績單的申請方法以及學生優惠票的辦理流程。" }
         ],
         tooLong: "請輸入1000字以內的問題。",
         netError: "發生通訊錯誤，請檢查網路連線後再試。",
@@ -337,14 +337,14 @@
       },
       "ko": {
         speechLang: "ko-KR", dir: "ltr",
-        title: "교내 챗봇", subtitle: "교내 규정 및 매뉴얼 검색 어시스턴트",
+        title: "도쿄공예대학 학생 지원 AI", subtitle: "학생편람·수강요강·교내 절차 검색 어시스턴트",
         ttsOn: "음성읽기 ON", ttsOff: "음성읽기 OFF", clear: "기록 삭제",
-        placeholder: "교내 규정이나 규칙에 대해 질문하세요 (1000자 이내)...", listening: "말씀해 주세요...",
-        welcome: "안녕하세요!\n등록된 교내 규정과 매뉴얼을 바탕으로 질문에 답변해 드립니다. 아래 질문 예시나 음성 입력도 이용하실 수 있습니다.",
+        placeholder: "수강신청, 장학금, 증명서 발급 등에 대해 질문하세요 (1000자 이내)...", listening: "말씀해 주세요...",
+        welcome: "안녕하세요! 도쿄공예대학 학생 지원 AI입니다.\n본교의 학생편람, 수강요강 및 각종 절차 매뉴얼을 바탕으로 질문에 답변해 드립니다. 아래 질문 예시나 음성 입력도 이용하실 수 있습니다.",
         chips: [
-          { label: "휴가·결석 절차", query: "휴가 및 결석 절차에 관한 규정을 알려주세요." },
-          { label: "출장 여비·경비 정산", query: "출장 여비 및 경비 정산 규칙을 요약해 주세요." },
-          { label: "정보 보안 규정", query: "정보 보안 및 계정 관리 규정을 확인하고 싶습니다." }
+          { label: "수강신청 및 학점·졸업요건", query: "수강신청 방법 및 학점 취득, 졸업 요건에 관한 규정을 알려주세요." },
+          { label: "장학금 및 수업료 납부", query: "장학금 신청 절차와 수업료 납부 및 연납 제도에 대해 요약해 주세요." },
+          { label: "각종 증명서·학생증·학생할인", query: "재학증명서·성적증명서 발급 방법 및 학생할인증 신청 절차를 확인하고 싶습니다." }
         ],
         tooLong: "질문은 1,000자 이내로 입력해 주세요.",
         netError: "통신 오류가 발생했습니다. 네트워크 연결을 확인한 후 다시 시도해 주세요.",
@@ -352,14 +352,14 @@
       },
       "en": {
         speechLang: "en-US", dir: "ltr",
-        title: "Campus Chatbot", subtitle: "Rules & Manuals Search Assistant",
+        title: "TPU Student Support AI", subtitle: "Tokyo Polytechnic University Handbook & Procedures Assistant",
         ttsOn: "Voice ON", ttsOff: "Voice OFF", clear: "Clear",
-        placeholder: "Ask about campus rules or manuals (max 1000 chars)...", listening: "Listening...",
-        welcome: "Hello!\nI answer questions based on campus rules and manuals. You can also use the sample questions below or voice input.",
+        placeholder: "Ask about course registration, scholarships, certificates (max 1000 chars)...", listening: "Listening...",
+        welcome: "Hello! Welcome to the Tokyo Polytechnic University Student Support AI.\nI answer questions based on our Student Handbook, Course Guidelines, and Campus Manuals. You can also use the sample questions below or voice input.",
         chips: [
-          { label: "Leave & Absence", query: "Please explain the rules and procedures for leave or absence." },
-          { label: "Travel & Expenses", query: "Summarize the rules for business travel expenses and reimbursement." },
-          { label: "Info Security Rules", query: "What are the rules regarding information security and account management?" }
+          { label: "Course Registration & Credits", query: "Please explain the rules for course registration, earning credits, and graduation requirements." },
+          { label: "Scholarships & Tuition", query: "Summarize the procedures for scholarship applications and tuition payment or deferral." },
+          { label: "Certificates & Student ID", query: "How can I issue an enrollment certificate, transcript, or student travel discount certificate?" }
         ],
         tooLong: "Please enter your question within 1,000 characters.",
         netError: "A network error occurred. Please check your connection and try again.",
@@ -367,14 +367,14 @@
       },
       "my": {
         speechLang: "my-MM", dir: "ltr",
-        title: "ကျောင်းတွင်း Chatbot", subtitle: "စည်းမျဉ်းနှင့် လမ်းညွှန်ရှာဖွေရေး အကူ",
+        title: "တိုကျိုပိုလီတက်ခ်နစ်တက္ကသိုလ် ကျောင်းသားအကူ AI", subtitle: "ကျောင်းသားလက်စွဲနှင့် လုပ်ထုံးလုပ်နည်းရှာဖွေရေး အကူ",
         ttsOn: "အသံဖွင့်", ttsOff: "အသံပိတ်", clear: "ရှင်းလင်းမည်",
-        placeholder: "ကျောင်းစည်းမျဉ်းများအကြောင်း မေးမြန်းပါ (စာလုံး ၁၀၀၀ အတွင်း)...", listening: "ပြောပါ...",
-        welcome: "မင်္ဂလာပါ!\nကျောင်းတွင်း စည်းမျဉ်းစည်းကမ်းများနှင့် လမ်းညွှန်စာအုပ်များအပေါ် အခြေခံ၍ ဖြေကြားပေးပါမည်။ အောက်ပါ နမူနာမေးခွန်းများကိုလည်း အသုံးပြုနိုင်ပါသည်။",
+        placeholder: "ဘာသာရပ်စာရင်းသွင်းခြင်း၊ ပညာသင်ဆုနှင့် ထောက်ခံစာများအကြောင်း မေးမြန်းပါ...", listening: "ပြောပါ...",
+        welcome: "မင်္ဂလာပါ! တိုကျိုပိုလီတက်ခ်နစ်တက္ကသိုလ် ကျောင်းသားအကူ AI မှ ကြိုဆိုပါသည်။\nကျောင်းသားလက်စွဲစာအုပ်နှင့် လုပ်ထုံးလုပ်နည်းလမ်းညွှန်များအပေါ် အခြေခံ၍ ဖြေကြားပေးပါမည်။",
         chips: [
-          { label: "ခွင့်ယူခြင်းဆိုင်ရာ စည်းကမ်း", query: "ခွင့်ယူခြင်းနှင့် ပျက်ကွက်ခြင်းဆိုင်ရာ လုပ်ထုံးလုပ်နည်းများကို ရှင်းပြပါ။" },
-          { label: "ခရီးစရိတ်နှင့် ကုန်ကျစရိတ်", query: "ခရီးစရိတ်နှင့် အသုံးစရိတ် ပြန်လည်ထုတ်ယူခြင်း စည်းမျဉ်းများကို အကျဉ်းချုပ်ပြောပြပါ။" },
-          { label: "သတင်းအချက်အလက် လုံခြုံရေး", query: "သတင်းအချက်အလက် လုံခြုံရေးနှင့် အကောင့်စီမံခန့်ခွဲမှု စည်းမျဉ်းများကို သိလိုပါသည်။" }
+          { label: "ဘာသာရပ်စာရင်းသွင်းခြင်းနှင့် ခရက်ဒစ်", query: "ဘာသာရပ်စာရင်းသွင်းခြင်း နည်းလမ်းနှင့် ဘွဲ့ရရန် လိုအပ်ချက် စည်းမျဉ်းများကို ရှင်းပြပါ။" },
+          { label: "ပညာသင်ဆုနှင့် ကျောင်းလခပေးသွင်းခြင်း", query: "ပညာသင်ဆု လျှောက်ထားခြင်းနှင့် ကျောင်းလခပေးသွင်းခြင်းဆိုင်ရာ စည်းမျဉ်းများကို အကျဉ်းချုပ်ပြောပြပါ။" },
+          { label: "ထောက်ခံစာများနှင့် ကျောင်းသားကတ်", query: "ကျောင်းတက်နေကြောင်း ထောက်ခံစာနှင့် အမှတ်စာရင်း ထုတ်ယူပုံ အဆင့်ဆင့်ကို သိလိုပါသည်။" }
         ],
         tooLong: "ကျေးဇူးပြု၍ စာလုံးရေ ၁,၀၀၀ အတွင်းသာ ရိုက်ထည့်ပါ။",
         netError: "ကွန်ရက်ချိတ်ဆက်မှု အမှားအယွင်း ဖြစ်ပွားပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။",
@@ -382,14 +382,14 @@
       },
       "mn": {
         speechLang: "mn-MN", dir: "ltr",
-        title: "Сургуулийн Чатбот", subtitle: "Дотоод дүрэм, гарын авлага хайх туслах",
+        title: "Токио Политехникийн Их Сургууль Оюутны AI", subtitle: "Оюутны гарын авлага, хичээл сонголтын туслах",
         ttsOn: "Дуу ON", ttsOff: "Дуу OFF", clear: "Цэвэрлэх",
-        placeholder: "Сургуулийн дүрэм, журмын талаар асуух (1000 тэмдэгт хүртэл)...", listening: "Ярина уу...",
-        welcome: "Сайн байна уу!\nСургуулийн дотоод дүрэм, гарын авлагад үндэслэн таны асуултад хариулна. Доорх жишээ асуултуудыг ашиглах боломжтой.",
+        placeholder: "Хичээл сонголт, тэтгэлэг, тодорхойлолт авах талаар асуух (1000 тэмдэгт хүртэл)...", listening: "Ярина уу...",
+        welcome: "Сайн байна уу! Токио Политехникийн Их Сургуулийн оюутны туслах AI-д тавтай морил.\nСургуулийн оюутны гарын авлага, журмын дагуу таны асуултад хариулна.",
         chips: [
-          { label: "Чөлөө авах журам", query: "Чөлөө авах болон хичээл/ажил таслахтай холбоотой журмыг тайлбарлана уу." },
-          { label: "Томилолт, зардал", query: "Албан томилолтын зардал болон санхүүгийн тооцооны дүрмийг хураангуйлна уу." },
-          { label: "Мэдээллийн аюулгүй байдал", query: "Мэдээллийн аюулгүй байдал болон бүртгэлийн удирдлагын дүрмийг шалгамаар байна." }
+          { label: "Хичээл сонголт ба кредит", query: "Хичээл сонголт хийх журам болон кредит цуглуулах, төгсөх шаардлагыг тайлбарлана уу." },
+          { label: "Тэтгэлэг ба сургалтын төлбөр", query: "Тэтгэлэгт хамрагдах болон сургалтын төлбөр төлөх, хойшлуулах журмыг хураангуйлна уу." },
+          { label: "Тодорхойлолт ба оюутны үнэмлэх", query: "Сургуулийн тодорхойлолт, дүнгийн хуулбар болон оюутны хөнгөлөлтийн бичиг авах журмыг шалгамаар байна." }
         ],
         tooLong: "Асуултаа 1,000 тэмдэгтэд багтаан оруулна уу.",
         netError: "Сүлжээний алдаа гарлаа. Холболтоо шалгаад дахин оролдоно уу.",
@@ -397,14 +397,14 @@
       },
       "vi": {
         speechLang: "vi-VN", dir: "ltr",
-        title: "Chatbot Nội Bộ", subtitle: "Trợ lý tra cứu quy định & hướng dẫn",
+        title: "AI Hỗ Trợ Sinh Viên TPU", subtitle: "Trợ lý tra cứu Sổ tay sinh viên & Thủ tục học vụ (ĐH Bách khoa Tokyo)",
         ttsOn: "Đọc: BẬT", ttsOff: "Đọc: TẮT", clear: "Xóa lịch sử",
-        placeholder: "Đặt câu hỏi về quy định hoặc hướng dẫn (tối đa 1000 ký tự)...", listening: "Đang nghe...",
-        welcome: "Xin chào!\nTôi sẽ giải đáp thắc mắc dựa trên các quy định và tài liệu hướng dẫn trong trường. Bạn cũng có thể chọn câu hỏi gợi ý bên dưới hoặc nhập bằng giọng nói.",
+        placeholder: "Đặt câu hỏi về đăng ký môn học, học bổng, giấy chứng nhận (tối đa 1000 ký tự)...", listening: "Đang nghe...",
+        welcome: "Xin chào! Chào mừng bạn đến với AI Hỗ Trợ Sinh Viên Đại học Bách khoa Tokyo.\nTôi sẽ giải đáp thắc mắc dựa trên Sổ tay sinh viên, Quy chế đào tạo và Hướng dẫn thủ tục của trường.",
         chips: [
-          { label: "Thủ tục nghỉ phép", query: "Hãy cho biết quy định về thủ tục xin nghỉ phép hoặc vắng mặt." },
-          { label: "Công tác phí & Chi phí", query: "Tóm tắt quy định về công tác phí và thanh toán chi phí." },
-          { label: "Quy định bảo mật", query: "Tôi muốn kiểm tra quy định về bảo mật thông tin và quản lý tài khoản." }
+          { label: "Đăng ký môn học & Tín chỉ", query: "Hãy cho biết quy định về cách đăng ký môn học, tích lũy tín chỉ và điều kiện tốt nghiệp." },
+          { label: "Học bổng & Đóng học phí", query: "Tóm tắt thủ tục xin học bổng cũng như quy định đóng và gia hạn học phí." },
+          { label: "Giấy chứng nhận & Thẻ sinh viên", query: "Tôi muốn kiểm tra cách cấp giấy chứng nhận sinh viên, bảng điểm và giấy giảm giá tàu xe." }
         ],
         tooLong: "Vui lòng nhập câu hỏi trong vòng 1.000 ký tự.",
         netError: "Đã xảy ra lỗi kết nối. Vui lòng kiểm tra mạng và thử lại.",
@@ -412,14 +412,14 @@
       },
       "tl": {
         speechLang: "fil-PH", dir: "ltr",
-        title: "Campus Chatbot", subtitle: "Katulong sa Paghahanap ng mga Patakaran",
+        title: "TPU Student Support AI", subtitle: "Katulong sa Handbook at mga Proseso ng Mag-aaral (Tokyo Polytechnic Univ.)",
         ttsOn: "Boses: ON", ttsOff: "Boses: OFF", clear: "I-clear",
-        placeholder: "Magtanong tungkol sa mga patakaran ng kampus (max 1000 letra)...", listening: "Nakikinig...",
-        welcome: "Kumusta!\nSasagutin ko ang iyong mga tanong batay sa mga opisyal na patakaran at manwal ng kampus. Maaari mo ring gamitin ang mga halimbawang tanong sa ibaba.",
+        placeholder: "Magtanong tungkol sa pagpaparehistro ng kurso, scholarship, o sertipiko...", listening: "Nakikinig...",
+        welcome: "Kumusta! Maligayang pagdating sa Tokyo Polytechnic University Student Support AI.\nSasagutin ko ang iyong mga tanong batay sa Student Handbook at mga opisyal na gabay ng unibersidad.",
         chips: [
-          { label: "Pagliban at Leave", query: "Ipaliwanag ang mga patakaran at proseso para sa pagliban o leave." },
-          { label: "Gastos sa Biyahe", query: "Ibuod ang mga patakaran para sa gastos sa paglalakbay at reimbursement." },
-          { label: "Seguridad ng Impormasyon", query: "Ano ang mga patakaran tungkol sa seguridad ng impormasyon at account?" }
+          { label: "Course Registration at Credits", query: "Ipaliwanag ang mga patakaran sa pagpaparehistro ng kurso, pagkuha ng credits, at kinakailangan sa pagtatapos." },
+          { label: "Scholarship at Tuition Fee", query: "Ibuod ang proseso ng pag-apply sa scholarship at pagbabayad o pagpapaliban ng matrikula." },
+          { label: "Mga Sertipiko at Student ID", query: "Paano makakakuha ng certificate of enrollment, transcript, o student discount certificate?" }
         ],
         tooLong: "Mangyaring ilagay ang iyong tanong nang hindi hihigit sa 1,000 karakter.",
         netError: "Nagkaroon ng error sa koneksyon. Pakisuri ang iyong internet at subukang muli.",
@@ -427,14 +427,14 @@
       },
       "ne": {
         speechLang: "ne-NP", dir: "ltr",
-        title: "क्याम्पस च्याटबोट", subtitle: "नियम र निर्देशिका खोज सहायक",
+        title: "टोकियो पोलिटेक्निक विश्वविद्यालय विद्यार्थी AI", subtitle: "विद्यार्थी पुस्तिका र शैक्षिक प्रक्रिया खोज सहायक",
         ttsOn: "आवाज ON", ttsOff: "आवाज OFF", clear: "सफा गर्नुहोस्",
-        placeholder: "क्याम्पसका नियम वा निर्देशिका बारे सोध्नुहोस् (१००० अक्षर भित्र)...", listening: "सुन्दैछ...",
-        welcome: "नमस्ते!\nम क्याम्पसका नियम र निर्देशिकाहरूमा आधारित रहेर तपाईंको प्रश्नहरूको जवाफ दिनेछु। तलका नमुना प्रश्नहरू पनि प्रयोग गर्न सक्नुहुन्छ।",
+        placeholder: "विषय दर्ता, छात्रवृत्ति, वा प्रमाणपत्र बारे सोध्नुहोस् (१००० अक्षर भित्र)...", listening: "सुन्दैछ...",
+        welcome: "नमस्ते! टोकियो पोलिटेक्निक विश्वविद्यालय विद्यार्थी सहायता AI मा स्वागत छ।\nम विश्वविद्यालयको विद्यार्थी पुस्तिका र नियमहरूमा आधारित रहेर तपाईंको प्रश्नहरूको जवाफ दिनेछु।",
         chips: [
-          { label: "बिदा र अनुपस्थिति नियम", query: "बिदा वा अनुपस्थितिको प्रक्रिया सम्बन्धी नियमहरू बताउनुहोस्।" },
-          { label: "भ्रमण र खर्च नियम", query: "भ्रमण खर्च र भुक्तानी सम्बन्धी नियमहरू संक्षेपमा बताउनुहोस्।" },
-          { label: "सूचना सुरक्षा नियम", query: "म सूचना सुरक्षा र खाता व्यवस्थापन सम्बन्धी नियमहरू जान्न चाहन्छु।" }
+          { label: "विषय दर्ता र क्रेडिट नियम", query: "विषय दर्ता गर्ने तरिका, क्रेडिट प्राप्त गर्ने र स्नातक आवश्यकता सम्बन्धी नियमहरू बताउनुहोस्।" },
+          { label: "छात्रवृत्ति र शुल्क भुक्तानी", query: "छात्रवृत्ति आवेदन प्रक्रिया तथा शिक्षण शुल्क भुक्तानी र म्याद थप सम्बन्धी नियमहरू संक्षेपमा बताउनुहोस्।" },
+          { label: "प्रमाणपत्र र विद्यार्थी परिचयपत्र", query: "भर्ना प्रमाणपत्र, ट्रान्सक्रिप्ट र विद्यार्थी छुट प्रमाणपत्र निकाल्ने प्रक्रिया जान्न चाहन्छु।" }
         ],
         tooLong: "कृपया १,००० अक्षर भित्र आफ्नो प्रश्न लेख्नुहोस्।",
         netError: "नेटवर्क त्रुटि भयो। कृपया जडान जाँच गरी पुनः प्रयास गर्नुहोस्।",
@@ -442,14 +442,14 @@
       },
       "ms": {
         speechLang: "ms-MY", dir: "ltr",
-        title: "Chatbot Kampus", subtitle: "Pembantu Carian Peraturan & Manual",
+        title: "AI Sokongan Pelajar TPU", subtitle: "Pembantu Buku Panduan & Prosedur Pelajar (Tokyo Polytechnic Univ.)",
         ttsOn: "Suara ON", ttsOff: "Suara OFF", clear: "Padam",
-        placeholder: "Tanya tentang peraturan atau manual kampus (maks 1000 aksara)...", listening: "Mendengar...",
-        welcome: "Helo!\nSaya akan menjawab soalan berdasarkan peraturan dan manual kampus. Anda juga boleh menggunakan contoh soalan di bawah atau input suara.",
+        placeholder: "Tanya tentang pendaftaran kursus, biasiswa, atau sijil pelajar (maks 1000 aksara)...", listening: "Mendengar...",
+        welcome: "Helo! Selamat datang ke AI Sokongan Pelajar Universiti Politeknik Tokyo.\nSaya akan menjawab soalan berdasarkan Buku Panduan Pelajar dan peraturan rasmi universiti.",
         chips: [
-          { label: "Prosedur Cuti", query: "Sila terangkan peraturan dan prosedur untuk cuti atau ketidakhadiran." },
-          { label: "Perbelanjaan Perjalanan", query: "Ringkaskan peraturan untuk perbelanjaan perjalanan dan tuntutan bayaran balik." },
-          { label: "Keselamatan Maklumat", query: "Apakah peraturan berkaitan keselamatan maklumat dan pengurusan akaun?" }
+          { label: "Pendaftaran Kursus & Kredit", query: "Sila terangkan peraturan pendaftaran kursus, perolehan kredit, dan syarat pengijazahan." },
+          { label: "Biasiswa & Yuran Pengajian", query: "Ringkaskan prosedur permohonan biasiswa serta pembayaran atau penangguhan yuran pengajian." },
+          { label: "Sijil Pelajar & Kad Matrik", query: "Bagaimanakah cara mendapatkan sijil pengesahan pelajar, transkrip, atau sijil diskaun pelajar?" }
         ],
         tooLong: "Sila masukkan soalan anda dalam had 1,000 aksara.",
         netError: "Ralat rangkaian berlaku. Sila semak sambungan anda dan cuba lagi.",
@@ -457,14 +457,14 @@
       },
       "kk-ru": {
         speechLang: "ru-RU", dir: "ltr",
-        title: "Кампус Чат-бот", subtitle: "Поиск по правилам и инструкциям / Ережелерді іздеу",
+        title: "AI Поддержки Студентов TPU", subtitle: "Справочник студента Токийского политехнического университета",
         ttsOn: "Озвучка ВКЛ", ttsOff: "Озвучка ВЫКЛ", clear: "Очистить",
-        placeholder: "Задайте вопрос о правилах / Ережелер туралы сұраңыз (до 1000 символов)...", listening: "Говорите / Айтыңыз...",
-        welcome: "Здравствуйте! / Сәлеметсіз бе!\nЯ отвечу на ваши вопросы на основе правил и инструкций кампуса. Вы можете писать на казахском или русском языке.",
+        placeholder: "Задайте вопрос о регистрации на курсы, стипендии или справках (до 1000 символов)...", listening: "Говорите / Айтыңыз...",
+        welcome: "Здравствуйте! / Сәлеметсіз бе! Добро пожаловать в AI поддержки студентов Токийского политехнического университета.\nЯ отвечу на ваши вопросы на основе справочника студента и правил университета.",
         chips: [
-          { label: "Отпуск и пропуски / Демалыс", query: "Расскажите о правилах оформления отпуска или отсутствия." },
-          { label: "Командировки и расходы", query: "Кратко изложите правила возмещения командировочных расходов." },
-          { label: "Инфобезопасность / Қауіпсіздік", query: "Какие действуют правила информационной безопасности и управления учетными записями?" }
+          { label: "Регистрация на курсы и кредиты", query: "Расскажите о правилах регистрации на курсы, получения кредитов и требованиях к выпуску." },
+          { label: "Стипендии и оплата обучения", query: "Кратко изложите правила подачи заявки на стипендию, оплаты и отсрочки платы за обучение." },
+          { label: "Справки и студенческий билет", query: "Как оформить справку об обучении, выписку оценок или студенческую льготу на проезд?" }
         ],
         tooLong: "Пожалуйста, введите вопрос длиной не более 1000 символов.",
         netError: "Ошибка сети. Проверьте подключение и повторите попытку.",
@@ -472,14 +472,14 @@
       },
       "fr": {
         speechLang: "fr-FR", dir: "ltr",
-        title: "Chatbot du Campus", subtitle: "Assistant de recherche des règlements et manuels",
+        title: "IA Support Étudiant TPU", subtitle: "Guide de l'étudiant et démarches (Université Polytechnique de Tokyo)",
         ttsOn: "Lecture ON", ttsOff: "Lecture OFF", clear: "Effacer",
-        placeholder: "Posez une question sur les règlements du campus (max 1000 car.)...", listening: "Écoute en cours...",
-        welcome: "Bonjour !\nJe réponds à vos questions à partir des règlements et manuels du campus. Vous pouvez également utiliser les suggestions ci-dessous ou la saisie vocale.",
+        placeholder: "Posez une question sur les inscriptions, bourses ou certificats (max 1000 car.)...", listening: "Écoute en cours...",
+        welcome: "Bonjour ! Bienvenue sur l'IA Support Étudiant de l'Université Polytechnique de Tokyo.\nJe réponds à vos questions à partir du guide de l'étudiant et des règlements universitaires.",
         chips: [
-          { label: "Congés et absences", query: "Veuillez expliquer les règles et procédures concernant les congés ou absences." },
-          { label: "Frais de déplacement", query: "Résumez les règles relatives aux frais de déplacement et de remboursement." },
-          { label: "Sécurité informatique", query: "Quelles sont les règles concernant la sécurité de l'information et la gestion des comptes ?" }
+          { label: "Inscription aux cours et crédits", query: "Veuillez expliquer les règles d'inscription aux cours, d'obtention des crédits et d'obtention du diplôme." },
+          { label: "Bourses et frais de scolarité", query: "Résumez les démarches pour demander une bourse et les règles de paiement ou de report des frais de scolarité." },
+          { label: "Certificats et carte étudiante", query: "Comment obtenir un certificat de scolarité, un relevé de notes ou une attestation de réduction étudiante ?" }
         ],
         tooLong: "Veuillez saisir votre question en 1 000 caractères maximum.",
         netError: "Une erreur réseau s'est produite. Veuillez vérifier votre connexion et réessayer.",
@@ -487,14 +487,14 @@
       },
       "id": {
         speechLang: "id-ID", dir: "ltr",
-        title: "Chatbot Kampus", subtitle: "Asisten Pencarian Peraturan & Panduan",
+        title: "AI Dukungan Mahasiswa TPU", subtitle: "Asisten Buku Panduan & Prosedur Mahasiswa (Tokyo Polytechnic Univ.)",
         ttsOn: "Suara ON", ttsOff: "Suara OFF", clear: "Hapus",
-        placeholder: "Tanyakan tentang peraturan atau panduan kampus (maks 1000 karakter)...", listening: "Mendengarkan...",
-        welcome: "Halo!\nSaya akan menjawab pertanyaan berdasarkan peraturan dan panduan resmi kampus. Anda juga dapat menggunakan contoh pertanyaan di bawah atau input suara.",
+        placeholder: "Tanyakan tentang registrasi mata kuliah, beasiswa, atau surat keterangan...", listening: "Mendengarkan...",
+        welcome: "Halo! Selamat datang di AI Dukungan Mahasiswa Universitas Politeknik Tokyo.\nSaya akan menjawab pertanyaan berdasarkan Buku Panduan Mahasiswa dan peraturan akademik universitas.",
         chips: [
-          { label: "Prosedur Cuti & Izin", query: "Jelaskan peraturan dan prosedur mengenai cuti atau ketidakhadiran." },
-          { label: "Biaya Perjalanan Dinas", query: "Ringkas peraturan mengenai biaya perjalanan dinas dan penggantian biaya." },
-          { label: "Keamanan Informasi", query: "Apa saja peraturan terkait keamanan informasi dan pengelolaan akun?" }
+          { label: "Registrasi Mata Kuliah & SKS", query: "Jelaskan peraturan mengenai cara registrasi mata kuliah, perolehan SKS, dan syarat kelulusan." },
+          { label: "Beasiswa & Pembayaran SPP", query: "Ringkas prosedur pengajuan beasiswa serta peraturan pembayaran atau penundaan biaya kuliah." },
+          { label: "Surat Keterangan & Kartu Mahasiswa", query: "Bagaimana cara mengurus surat keterangan mahasiswa aktif, transkrip nilai, atau surat diskon pelajar?" }
         ],
         tooLong: "Harap masukkan pertanyaan maksimal 1.000 karakter.",
         netError: "Terjadi kesalahan jaringan. Periksa koneksi Anda dan coba lagi.",
@@ -502,14 +502,14 @@
       },
       "es": {
         speechLang: "es-ES", dir: "ltr",
-        title: "Chatbot del Campus", subtitle: "Asistente de búsqueda de reglamentos y manuales",
+        title: "IA de Apoyo Estudiantil TPU", subtitle: "Guía del Estudiante y Trámites (Universidad Politécnica de Tokio)",
         ttsOn: "Voz ON", ttsOff: "Voz OFF", clear: "Limpiar",
-        placeholder: "Pregunta sobre reglamentos o manuales del campus (máx. 1000 caracteres)...", listening: "Escuchando...",
-        welcome: "¡Hola!\nRespondo preguntas basándome en los reglamentos y manuales del campus. También puedes usar las preguntas sugeridas o la entrada de voz.",
+        placeholder: "Pregunta sobre inscripción de materias, becas o certificados (máx. 1000 caracteres)...", listening: "Escuchando...",
+        welcome: "¡Hola! Bienvenido a la IA de Apoyo Estudiantil de la Universidad Politécnica de Tokio.\nRespondo tus preguntas basándome en la Guía del Estudiante y los reglamentos académicos de la universidad.",
         chips: [
-          { label: "Permisos y ausencias", query: "Explica las normas y procedimientos para solicitar permisos o justificar ausencias." },
-          { label: "Viáticos y gastos", query: "Resume las normas sobre gastos de viaje y reembolsos." },
-          { label: "Seguridad informática", query: "¿Cuáles son las normas sobre seguridad de la información y gestión de cuentas?" }
+          { label: "Inscripción y créditos", query: "Explica las normas sobre inscripción de asignaturas, obtención de créditos y requisitos de graduación." },
+          { label: "Becas y matrícula", query: "Resume los trámites para solicitar becas y las normas de pago o aplazamiento de matrícula." },
+          { label: "Certificados y carné estudiantil", query: "¿Cómo puedo solicitar un certificado de estudios, expediente académico o descuento estudiantil?" }
         ],
         tooLong: "Por favor, escribe tu pregunta en un máximo de 1,000 caracteres.",
         netError: "Ocurrió un error de red. Verifica tu conexión e inténtalo de nuevo.",
@@ -517,14 +517,14 @@
       },
       "bn": {
         speechLang: "bn-BD", dir: "ltr",
-        title: "ক্যাম্পাস চ্যাটবট", subtitle: "ক্যাম্পাসের নিয়মাবলী ও ম্যানুয়াল অনুসন্ধান সহকারী",
+        title: "টোকিও পলিটেকনিক বিশ্ববিদ্যালয় শিক্ষার্থী AI", subtitle: "শিক্ষার্থী নির্দেশিকা ও একাডেমিক প্রক্রিয়া সহকারী",
         ttsOn: "ভয়েস ON", ttsOff: "ভয়েস OFF", clear: "মুছে ফেলুন",
-        placeholder: "ক্যাম্পাসের নিয়ম বা ম্যানুয়াল সম্পর্কে প্রশ্ন করুন (সর্বোচ্চ ১০০০ অক্ষর)...", listening: "শুনছি...",
-        welcome: "নমস্কার / আসসালামু আলাইকুম!\nআমি ক্যাম্পাসের নিয়মাবলী এবং ম্যানুয়ালগুলোর ওপর ভিত্তি করে আপনার প্রশ্নের উত্তর দেব। নিচের নমুনা প্রশ্নগুলোও ব্যবহার করতে পারেন।",
+        placeholder: "কোর্স রেজিস্ট্রেশন, বৃত্তি বা সার্টিফিকেট সম্পর্কে প্রশ্ন করুন (সর্বোচ্চ ১০০০ অক্ষর)...", listening: "শুনছি...",
+        welcome: "নমস্কার / আসসালামু আলাইকুম! টোকিও পলিটেকনিক বিশ্ববিদ্যালয় শিক্ষার্থী সহায়তা AI-তে স্বাগতম।\nআমি বিশ্ববিদ্যালয়ের শিক্ষার্থী নির্দেশিকা এবং একাডেমিক নিয়মাবলীর ওপর ভিত্তি করে আপনার প্রশ্নের উত্তর দেব।",
         chips: [
-          { label: "ছুটি ও অনুপস্থিতির নিয়ম", query: "ছুটি বা অনুপস্থিতির প্রক্রিয়া সংক্রান্ত নিয়মাবলী ব্যাখ্যা করুন।" },
-          { label: "ভ্রমণ ও খরচ পরিশোধ", query: "ভ্রমণ ব্যয় এবং খরচ পরিশোধের নিয়মাবলী সংক্ষেপে বলুন।" },
-          { label: "তথ্য নিরাপত্তা নিয়মাবলী", query: "তথ্য নিরাপত্তা এবং অ্যাকাউন্ট পরিচালনা সংক্রান্ত নিয়মাবলী জানতে চাই।" }
+          { label: "কোর্স রেজিস্ট্রেশন ও ক্রেডিট", query: "কোর্স রেজিস্ট্রেশনের নিয়ম, ক্রেডিট অর্জন এবং স্নাতক হওয়ার শর্তাবলী ব্যাখ্যা করুন।" },
+          { label: "বৃত্তি ও টিউশন ফি পরিশোধ", query: "বৃত্তির আবেদন প্রক্রিয়া এবং টিউশন ফি পরিশোধ বা বিলম্বের নিয়মাবলী সংক্ষেপে বলুন।" },
+          { label: "সার্টিফিকেট ও স্টুডেন্ট আইডি", query: "এনরোলমেন্ট সার্টিফিকেট, ট্রান্সক্রিপ্ট এবং স্টুডেন্ট ডিসকাউন্ট সার্টিফিকেট নেওয়ার নিয়ম জানতে চাই।" }
         ],
         tooLong: "অনুগ্রহ করে ১,০০০ অক্ষরের মধ্যে আপনার প্রশ্নটি লিখুন।",
         netError: "নেটওয়ার্ক ত্রুটি ঘটেছে। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
@@ -532,14 +532,14 @@
       },
       "ar": {
         speechLang: "ar-SA", dir: "rtl",
-        title: "روبوت الدردشة الجامعي", subtitle: "مساعد البحث في اللوائح والأدلة الجامعية",
+        title: "الذكاء الاصطناعي لدعم طلاب جامعة طوكيو بوليتكنيك", subtitle: "مساعد دليل الطالب والإجراءات الأكاديمية",
         ttsOn: "القراءة: تشغيل", ttsOff: "القراءة: إيقاف", clear: "مسح السجل",
-        placeholder: "اسأل عن لوائح أو أدلة الجامعة (بحد أقصى 1000 حرف)...", listening: "جاري الاستماع...",
-        welcome: "مرحباً!\nأجيب عن استفساراتك بناءً على اللوائح والأدلة المعتمدة في الجامعة. يمكنك أيضاً استخدام الأسئلة المقترحة أدناه أو الإدخال الصوتي.",
+        placeholder: "اسأل عن تسجيل المواد، المنح الدراسية، أو الشهادات (بحد أقصى 1000 حرف)...", listening: "جاري الاستماع...",
+        welcome: "مرحباً بك في مساعد دعم الطلاب بجامعة طوكيو بوليتكنيك!\nأجيب عن استفساراتك بناءً على دليل الطالب ولوائح الدراسة المعتمدة في الجامعة.",
         chips: [
-          { label: "إجراءات الإجازة والغياب", query: "يرجى توضيح اللوائح والإجراءات الخاصة بالإجازات أو الغياب." },
-          { label: "نفقات السفر والمصاريف", query: "لخص قواعد نفقات السفر واسترداد المصاريف." },
-          { label: "لوائح أمن المعلومات", query: "ما هي اللوائح المتعلقة بأمن المعلومات وإدارة الحسابات؟" }
+          { label: "تسجيل المواد والساعات المعتمدة", query: "يرجى توضيح قواعد تسجيل المواد الدراسية، والحصول على الساعات المعتمدة، ومتطلبات التخرج." },
+          { label: "المنح الدراسية والرسوم", query: "لخص إجراءات التقديم على المنح الدراسية وقواعد دفع أو تأجيل الرسوم الدراسية." },
+          { label: "الشهادات والبطاقة الجامعية", query: "كيف يمكنني استخراج شهادة قيد، أو كشف درجات، أو شهادة خصم الطلاب؟" }
         ],
         tooLong: "يرجى إدخال سؤالك في حدود 1000 حرف.",
         netError: "حدث خطأ في الاتصال. يرجى التحقق من الشبكة والمحاولة مرة أخرى.",
