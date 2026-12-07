@@ -1,557 +1,206 @@
 <!DOCTYPE html>
 <html lang="ja">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QRコード受付システム</title>
-    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <style>
-      body, html {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        position: relative;
-        background-color: #111827;
-        color: #ffffff;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRコード受付</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #f4f6f9;
+      color: #222;
+      text-align: center;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    h1 {
+      font-size: 1.3rem;
+      margin: 0 0 14px;
+    }
+    #reader {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .result-box {
+      padding: 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: pre-line;
+    }
+    .waiting { background: #eef2f7; color: #444; }
+    .success { background: #e6f7ed; color: #137333; border: 1px solid #a8dab5; }
+    .duplicate { background: #fef7e0; color: #b06000; border: 1px solid #fde293; }
+    .error, .not_found { background: #fce8e6; color: #c5221f; border: 1px solid #f6aea9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>QRコード受付</h1>
+    <div id="reader"></div>
+    <div id="result" class="result-box waiting">QRコードをかざしてください</div>
+  </div>
+
+  <script>
+    // ★ ご自身のGAS WebアプリURL（/exec）に書き換えてください
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+
+    // 読み上げ終了後に自動で次のQRコード待機へ戻るまでの余白時間（ミリ秒）
+    const RETURN_DELAY_MS = 1200;
+    // 音声合成が発火しなかった場合の最大待機時間（ミリ秒）
+    const FALLBACK_TIMEOUT_MS = 4500;
+
+    let html5QrCode = null;
+    let isProcessing = false;
+    let returnTimer = null;
+
+    function startScanner() {
+      html5QrCode = new Html5Qrcode("reader");
+      const config = { fps: 10, qrbox: { width: 230, height: 230 } };
+
+      html5QrCode.start(
+        { facingMode: "environment" },
+        config,
+        onScanSuccess,
+        () => {}
+      ).catch(err => {
+        setResult("error", "カメラを起動できませんでした: " + err);
+      });
+    }
+
+    function onScanSuccess(decodedText) {
+      if (isProcessing) return;
+      isProcessing = true;
+
+      if (returnTimer) {
+        clearTimeout(returnTimer);
+        returnTimer = null;
       }
 
-      /* カメラ表示領域 */
-      #cameraWrap {
-        display: none;
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        background: #000;
-      }
-      #preview {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        position: absolute;
-        inset: 0;
+      if (html5QrCode && html5QrCode.isScanning) {
+        html5QrCode.pause(true);
       }
 
-      /* 上部コントロール */
-      #topBar {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        z-index: 15;
-        display: flex;
-        gap: 8px;
-        align-items: center;
-      }
-      #cameraSelect, #changeModeBtn {
-        font-size: 14px;
-        padding: 6px 10px;
-        border-radius: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        background: rgba(17, 24, 39, 0.85);
-        color: #fff;
-        cursor: pointer;
-      }
-      #cameraSelect {
-        display: none;
-        max-width: 220px;
-      }
+      setResult("waiting", "照合中...");
+      sendCheckInRequest(decodedText);
+    }
 
-      /* ステータス表示カード */
-      #statusBox {
-        position: relative;
-        z-index: 10;
-        text-align: center;
-        padding: 28px 36px;
-        border-radius: 16px;
-        background: rgba(31, 41, 55, 0.9);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-        max-width: 82vw;
-      }
-      #modeBadge {
-        display: inline-block;
-        font-size: 0.85em;
-        padding: 3px 10px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.14);
-        color: #e5e7eb;
-        margin-bottom: 10px;
-      }
-      #statusTitle {
-        font-size: 2em;
-        font-weight: 700;
-        margin-bottom: 10px;
-      }
-      #statusSub {
-        font-size: 1.15em;
-        color: #d1d5db;
-        white-space: pre-line;
-      }
-      #codeDisplay {
-        margin-top: 14px;
-        font-size: 1em;
-        color: #9ca3af;
-        word-break: break-all;
-      }
-
-      /* 起動時モード選択オーバーレイ */
-      #modeModal {
-        position: fixed;
-        inset: 0;
-        z-index: 30;
-        background: rgba(0, 0, 0, 0.82);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 20px;
-      }
-      .modalCard {
-        background: #1f2937;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 20px;
-        padding: 32px 28px;
-        max-width: 480px;
-        width: 100%;
-        text-align: center;
-        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
-      }
-      .modalTitle {
-        font-size: 1.5em;
-        font-weight: 700;
-        margin-bottom: 10px;
-      }
-      .modalDesc {
-        font-size: 0.98em;
-        color: #d1d5db;
-        margin-bottom: 24px;
-        line-height: 1.6;
-      }
-      .modeButtons {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      .modeBtn {
-        padding: 16px 20px;
-        font-size: 1.1em;
-        font-weight: 700;
-        border-radius: 12px;
-        border: none;
-        cursor: pointer;
-      }
-      .btnReader {
-        background: #2563eb;
-        color: #fff;
-      }
-      .btnCamera {
-        background: #059669;
-        color: #fff;
-      }
-
-      /* バーコードリーダー用隠し入力欄 */
-      #scannerInput {
-        position: fixed;
-        opacity: 0;
-        pointer-events: none;
-        width: 1px;
-        height: 1px;
-        left: -100px;
-        top: -100px;
-      }
-    </style>
-  </head>
-  <body>
-    <!-- 起動時モード選択 -->
-    <div id="modeModal" style="display: none;">
-      <div class="modalCard">
-        <div class="modalTitle">読み取り方法を選択してください</div>
-        <div class="modalDesc">
-          使用する機器に合わせて読み取りモードを選んでください。<br>
-          選択内容は保存され、右上のボタンからいつでも変更できます。
-        </div>
-        <div class="modeButtons">
-          <button type="button" class="modeBtn btnReader" onclick="selectMode('reader')">
-            バーコード／QRコードリーダーを使う
-          </button>
-          <button type="button" class="modeBtn btnCamera" onclick="selectMode('camera')">
-            内蔵カメラ（Webカメラ）を使う
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 右上コントロール -->
-    <div id="topBar">
-      <select id="cameraSelect" title="カメラ選択"></select>
-      <button type="button" id="changeModeBtn" onclick="openModeModal()">モード変更</button>
-    </div>
-
-    <!-- カメラ映像 -->
-    <div id="cameraWrap">
-      <video id="preview" playsinline muted></video>
-    </div>
-
-    <!-- 状態・結果表示 -->
-    <div id="statusBox">
-      <div id="modeBadge">未選択</div>
-      <div id="statusTitle">待機中</div>
-      <div id="statusSub"></div>
-      <div id="codeDisplay"></div>
-    </div>
-
-    <!-- バーコードリーダー入力 -->
-    <input type="text" id="scannerInput" autocomplete="off" autocapitalize="off" spellcheck="false" />
-
-    <!-- 効果音 -->
-    <audio id="se_ok" preload="auto"></audio>
-    <audio id="se_error" preload="auto"></audio>
-
-    <script>
-      // ★ ここにGASのWebアプリURL（.../exec）を設定してください
-      const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzQRKFGn8LAFOm7l9FrDtZjktgFgvezZ3oHcvqLyFwkEhZceaQnTsvYqH6urmMejRvB/exec";
-      const API_TOKEN = ""; // 任意：GAS側でチェックする場合は同じ値を設定
-
-      const STORAGE_KEY_MODE = "qr_reception_input_mode";
-      const RESET_DELAY_MS = 1500;
-      const SAME_CODE_COOLDOWN_MS = 2500;
-
-      let config = {
-        showCameraSelection: true,
-        showCodeData: false,
-        OKMessage1: "受付完了",
-        acceptedMessage1: "受付済みです",
-        acceptedMessage2: "",
-        noDataMessage1: "名簿にありません",
-        noDataMessage2: ""
-      };
-
-      const modeModal = document.getElementById("modeModal");
-      const cameraWrap = document.getElementById("cameraWrap");
-      const video = document.getElementById("preview");
-      const cameraSelect = document.getElementById("cameraSelect");
-      const scannerInput = document.getElementById("scannerInput");
-      const statusBox = document.getElementById("statusBox");
-      const modeBadge = document.getElementById("modeBadge");
-      const statusTitle = document.getElementById("statusTitle");
-      const statusSub = document.getElementById("statusSub");
-      const codeDisplay = document.getElementById("codeDisplay");
-
-      const scanCanvas = document.createElement("canvas");
-      const scanCtx = scanCanvas.getContext("2d", { willReadFrequently: true });
-
-      let currentMode = null;
-      let isProcessing = false;
-      let resetTimer = null;
-      let cameraStream = null;
-      let animationFrameId = null;
-      let lastScannedCode = "";
-      let lastScannedTime = 0;
-
-      async function postToGas(bodyObj) {
-        if (!GAS_API_URL || GAS_API_URL.includes("YOUR_DEPLOYMENT_ID")) {
-          throw new Error("GAS_API_URL が未設定です。");
-        }
-        const payload = Object.assign({}, bodyObj, API_TOKEN ? { token: API_TOKEN } : {});
-        const res = await fetch(GAS_API_URL, {
+    async function sendCheckInRequest(code) {
+      try {
+        // GASのContentServiceはリダイレクト（302）を返すため redirect: "follow" を明示
+        const response = await fetch(GAS_WEB_APP_URL, {
           method: "POST",
+          redirect: "follow",
           headers: {
             "Content-Type": "text/plain;charset=utf-8"
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            action: "checkin",
+            code: code
+          })
         });
-        if (!res.ok) {
-          throw new Error("HTTPエラー: " + res.status);
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
         }
-        const data = await res.json();
-        if (!data.ok) {
-          throw new Error(data.error || "GAS処理エラー");
-        }
-        return data;
+
+        const res = await response.json();
+        handleCheckInResult(res.status || "error", res.message || "応答メッセージがありません");
+      } catch (err) {
+        handleCheckInResult("error", "通信エラーが発生しました: " + err.message);
+      }
+    }
+
+    function handleCheckInResult(statusType, message) {
+      setResult(statusType, message);
+      speakAndResume(message);
+    }
+
+    function speakAndResume(text) {
+      if (!("speechSynthesis" in window) || !text) {
+        scheduleResume(2500);
+        return;
       }
 
-      async function loadConfigFromGas() {
+      try {
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ja-JP";
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+
+        let resumed = false;
+        const finishOnce = (delay) => {
+          if (resumed) return;
+          resumed = true;
+          if (returnTimer) clearTimeout(returnTimer);
+          scheduleResume(delay);
+        };
+
+        // 音声合成が環境によってonendを呼ばないケースに備えたフォールバック
+        const safetyTimer = setTimeout(() => {
+          finishOnce(0);
+        }, FALLBACK_TIMEOUT_MS);
+
+        utterance.onend = () => {
+          clearTimeout(safetyTimer);
+          finishOnce(RETURN_DELAY_MS);
+        };
+
+        utterance.onerror = () => {
+          clearTimeout(safetyTimer);
+          finishOnce(RETURN_DELAY_MS);
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        scheduleResume(2500);
+      }
+    }
+
+    function scheduleResume(delayMs) {
+      returnTimer = setTimeout(() => {
+        resumeWaiting();
+      }, delayMs);
+    }
+
+    function resumeWaiting() {
+      isProcessing = false;
+      setResult("waiting", "QRコードをかざしてください");
+      if (html5QrCode) {
         try {
-          const data = await postToGas({ action: "getConfig" });
-          if (data && data.config) {
-            config = Object.assign({}, config, data.config);
-          }
+          html5QrCode.resume();
         } catch (e) {
-          // 設定取得に失敗してもデフォルト文言で継続
+          // すでに動作中または停止中の場合は無視
         }
       }
+    }
 
-      function openModeModal() {
-        stopCamera();
-        modeModal.style.display = "flex";
-      }
+    function setResult(type, text) {
+      const el = document.getElementById("result");
+      el.className = "result-box " + type;
+      el.textContent = text;
+    }
 
-      function selectMode(mode) {
-        if (mode !== "reader" && mode !== "camera") return;
-        currentMode = mode;
-        try {
-          localStorage.setItem(STORAGE_KEY_MODE, mode);
-        } catch (e) {}
-
-        modeModal.style.display = "none";
-        isProcessing = false;
-        lastScannedCode = "";
-        lastScannedTime = 0;
-
-        if (mode === "camera") {
-          cameraWrap.style.display = "block";
-          statusBox.style.background = "rgba(17, 24, 39, 0.72)";
-          modeBadge.textContent = "モード：内蔵カメラ";
-          setWaitingState();
-          startCamera(cameraSelect.value || null);
-        } else {
-          stopCamera();
-          cameraWrap.style.display = "none";
-          cameraSelect.style.display = "none";
-          statusBox.style.background = "rgba(31, 41, 55, 0.92)";
-          modeBadge.textContent = "モード：QR／バーコードリーダー";
-          setWaitingState();
-        }
-      }
-
-      function focusReaderInput() {
-        if (currentMode === "reader" && modeModal.style.display === "none" && !isProcessing) {
-          if (document.activeElement !== scannerInput) {
-            scannerInput.focus({ preventScroll: true });
-          }
-        }
-      }
-
-      function setWaitingState() {
-        if (resetTimer) {
-          clearTimeout(resetTimer);
-          resetTimer = null;
-        }
-        isProcessing = false;
-        statusBox.style.background = currentMode === "camera"
-          ? "rgba(17, 24, 39, 0.72)"
-          : "rgba(31, 41, 55, 0.92)";
-
-        if (currentMode === "camera") {
-          statusTitle.textContent = "カメラにQRコードを映してください";
-          statusSub.textContent = "自動で読み取りを行います";
-        } else {
-          statusTitle.textContent = "バーコード／QRを読み込んでください";
-          statusSub.textContent = "読み込み後、改行（Enter）で受付処理を実行します";
-          scannerInput.value = "";
-          focusReaderInput();
-        }
-        codeDisplay.textContent = "";
-      }
-
-      function playSound(id) {
-        const audio = document.getElementById(id);
-        if (!audio || !audio.src) return;
-        try {
-          audio.currentTime = 0;
-          audio.play().catch(() => {});
-        } catch (e) {}
-      }
-
-      function showResult(bgColor, title, sub, rawCode, soundId) {
-        if (resetTimer) {
-          clearTimeout(resetTimer);
-        }
-        statusBox.style.background = bgColor;
-        statusTitle.textContent = title;
-        statusSub.textContent = sub;
-        codeDisplay.textContent = config.showCodeData ? ("データ: " + rawCode) : "";
-        playSound(soundId);
-
-        resetTimer = setTimeout(() => {
-          setWaitingState();
-        }, RESET_DELAY_MS);
-      }
-
-      async function submitCode(rawValue) {
-        const scannedData = String(rawValue ?? "").replace(/[\r\n]+$/g, "").trim();
-        scannerInput.value = "";
-
-        if (!scannedData || isProcessing) {
-          focusReaderInput();
-          return;
-        }
-
-        const now = Date.now();
-        if (currentMode === "camera" && scannedData === lastScannedCode && (now - lastScannedTime) < SAME_CODE_COOLDOWN_MS) {
-          return;
-        }
-        lastScannedCode = scannedData;
-        lastScannedTime = now;
-
-        isProcessing = true;
-        statusBox.style.background = "rgba(30, 58, 138, 0.92)";
-        statusTitle.textContent = "照会中...";
-        statusSub.textContent = "";
-        codeDisplay.textContent = config.showCodeData ? ("データ: " + scannedData) : "";
-
-        try {
-          const data = await postToGas({ action: "scan", code: scannedData });
-          const status = data.status || "notFound";
-
-          if (status === "scanned") {
-            showResult("rgba(6, 95, 70, 0.95)", config.OKMessage1, "", scannedData, "se_ok");
-          } else if (status === "alreadyScanned") {
-            showResult("rgba(146, 64, 14, 0.95)", config.acceptedMessage1, config.acceptedMessage2, scannedData, "se_error");
-          } else {
-            showResult("rgba(153, 27, 27, 0.95)", config.noDataMessage1, config.noDataMessage2, scannedData, "se_error");
-          }
-        } catch (err) {
-          showResult(
-            "rgba(153, 27, 27, 0.95)",
-            "通信エラーが発生しました",
-            err && err.message ? err.message : "",
-            scannedData,
-            "se_error"
-          );
-        }
-      }
-
-      function stopCamera() {
-        if (animationFrameId) {
-          cancelAnimationFrame(animationFrameId);
-          animationFrameId = null;
-        }
-        if (cameraStream) {
-          cameraStream.getTracks().forEach((track) => track.stop());
-          cameraStream = null;
-        }
-        video.srcObject = null;
-      }
-
-      async function refreshCameraList(activeDeviceId) {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-        try {
-          const devices = await navigator.mediaDevices.enumerateDevices();
-          const videoDevices = devices.filter((d) => d.kind === "videoinput");
-
-          cameraSelect.innerHTML = "";
-          videoDevices.forEach((device, idx) => {
-            const option = document.createElement("option");
-            option.value = device.deviceId;
-            option.textContent = device.label || ("カメラ " + (idx + 1));
-            if (activeDeviceId && device.deviceId === activeDeviceId) {
-              option.selected = true;
-            }
-            cameraSelect.appendChild(option);
-          });
-
-          cameraSelect.style.display = (config.showCameraSelection && videoDevices.length > 1) ? "block" : "none";
-        } catch (e) {}
-      }
-
-      async function startCamera(deviceId) {
-        stopCamera();
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          statusBox.style.background = "rgba(153, 27, 27, 0.95)";
-          statusTitle.textContent = "カメラ非対応の環境です";
-          statusSub.textContent = "HTTPS接続やブラウザをご確認ください";
-          return;
-        }
-
-        const videoConstraints = deviceId
-          ? { deviceId: { exact: deviceId } }
-          : { facingMode: { ideal: "environment" } };
-
-        try {
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: videoConstraints,
-            audio: false
-          });
-          video.srcObject = cameraStream;
-          await video.play();
-
-          const currentTrack = cameraStream.getVideoTracks()[0];
-          const activeId = currentTrack && currentTrack.getSettings ? currentTrack.getSettings().deviceId : deviceId;
-          await refreshCameraList(activeId);
-
-          animationFrameId = requestAnimationFrame(scanCameraFrame);
-        } catch (err) {
-          statusBox.style.background = "rgba(153, 27, 27, 0.95)";
-          statusTitle.textContent = "カメラを起動できませんでした";
-          statusSub.textContent = err && err.message ? err.message : "カメラの許可設定をご確認ください";
-        }
-      }
-
-      function scanCameraFrame() {
-        if (currentMode !== "camera") return;
-
-        if (video.readyState === video.HAVE_ENOUGH_DATA && !isProcessing && typeof jsQR === "function") {
-          const w = video.videoWidth;
-          const h = video.videoHeight;
-          if (w > 0 && h > 0) {
-            if (scanCanvas.width !== w || scanCanvas.height !== h) {
-              scanCanvas.width = w;
-              scanCanvas.height = h;
-            }
-            scanCtx.drawImage(video, 0, 0, w, h);
-            const imageData = scanCtx.getImageData(0, 0, w, h);
-            const code = jsQR(imageData.data, imageData.width, imageData.height, {
-              inversionAttempts: "dontInvert"
-            });
-
-            if (code && code.data) {
-              submitCode(code.data);
-            }
-          }
-        }
-
-        animationFrameId = requestAnimationFrame(scanCameraFrame);
-      }
-
-      scannerInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.keyCode === 13) {
-          e.preventDefault();
-          submitCode(scannerInput.value);
-        }
-      });
-
-      scannerInput.addEventListener("input", () => {
-        if (/[\r\n]/.test(scannerInput.value)) {
-          submitCode(scannerInput.value);
-        }
-      });
-
-      cameraSelect.addEventListener("change", () => {
-        if (currentMode === "camera") {
-          startCamera(cameraSelect.value);
-        }
-      });
-
-      document.addEventListener("click", (e) => {
-        if (!e.target.closest("#topBar") && !e.target.closest("#modeModal")) {
-          focusReaderInput();
-        }
-      });
-      window.addEventListener("focus", focusReaderInput);
-      scannerInput.addEventListener("blur", () => {
-        setTimeout(focusReaderInput, 50);
-      });
-
-      window.addEventListener("DOMContentLoaded", async () => {
-        await loadConfigFromGas();
-
-        let savedMode = null;
-        try {
-          savedMode = localStorage.getItem(STORAGE_KEY_MODE);
-        } catch (e) {}
-
-        if (savedMode === "reader" || savedMode === "camera") {
-          selectMode(savedMode);
-        } else {
-          openModeModal();
-        }
-      });
-    </script>
-  </body>
+    window.addEventListener("DOMContentLoaded", startScanner);
+  </script>
+</body>
 </html>
