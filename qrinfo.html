@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QRコード受付</title>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" type="text/javascript"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -27,11 +27,115 @@
       font-size: 1.3rem;
       margin: 0 0 14px;
     }
+    .setup-box {
+      padding: 10px 0 6px;
+      text-align: left;
+    }
+    .field-group {
+      margin-bottom: 14px;
+    }
+    .field-label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+    .setup-input {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 1.05rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    .mode-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mode-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: bold;
+      background: #f8fafc;
+    }
+    .mode-option input {
+      margin: 0;
+    }
+    .start-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      background: #1a73e8;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .change-btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     #reader {
       width: 100%;
+      min-height: 260px;
       border-radius: 8px;
       overflow: hidden;
-      margin-bottom: 14px;
+      background: #111;
+      margin-bottom: 12px;
+    }
+    .usb-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 18px 14px;
+      margin-bottom: 12px;
+    }
+    .usb-guide {
+      font-size: 0.92rem;
+      color: #334155;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    .usb-input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.2rem;
+      text-align: center;
+      letter-spacing: 0.12em;
+      border: 2px solid #1a73e8;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .usb-sub {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #64748b;
     }
     .result-box {
       padding: 16px;
@@ -49,45 +153,334 @@
     .success { background: #e6f7ed; color: #137333; border: 1px solid #a8dab5; }
     .duplicate { background: #fef7e0; color: #b06000; border: 1px solid #fde293; }
     .error, .not_found { background: #fce8e6; color: #c5221f; border: 1px solid #f6aea9; }
+    .debug-info {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: #666;
+      text-align: left;
+      word-break: break-all;
+    }
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>QRコード受付</h1>
-    <div id="reader"></div>
-    <div id="result" class="result-box waiting">QRコードをかざしてください</div>
+
+    <!-- 起動時の番号・読取方式選択画面 -->
+    <div id="setupScreen" class="setup-box">
+      <div class="field-group">
+        <label for="locationNumberInput" class="field-label">受付番号（設置場所番号）</label>
+        <input
+          type="text"
+          id="locationNumberInput"
+          class="setup-input"
+          placeholder="例: 1, 2, A-1"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">読取方式</span>
+        <div class="mode-group">
+          <label class="mode-option">
+            <input type="radio" name="scanMode" value="camera" checked>
+            <span>Webカメラ</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="scanMode" value="usb">
+            <span>USBコードリーダー</span>
+          </label>
+        </div>
+      </div>
+
+      <button type="button" id="startCheckinBtn" class="start-btn" onclick="beginCheckin()">
+        受付を開始する
+      </button>
+    </div>
+
+    <!-- 受付画面 -->
+    <div id="scannerScreen" class="hidden">
+      <div class="status-bar">
+        <div>
+          番号: <strong id="currentGateLabel">-</strong> /
+          方式: <strong id="currentModeLabel">-</strong>
+        </div>
+        <button type="button" class="change-btn" onclick="openSetupScreen()">設定変更</button>
+      </div>
+
+      <!-- Webカメラ表示領域 -->
+      <div id="cameraArea">
+        <div id="reader"></div>
+      </div>
+
+      <!-- USBコードリーダー入力領域 -->
+      <div id="usbArea" class="usb-box hidden">
+        <div class="usb-guide">USBコードリーダーで読み取ってください（13桁数字＋改行）</div>
+        <input
+          type="text"
+          id="usbScannerInput"
+          class="usb-input"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="13桁の数字をスキャン"
+        >
+        <div class="usb-sub">※ 入力欄からフォーカスが外れても自動で戻ります</div>
+      </div>
+
+      <div id="result" class="result-box waiting">QRコードをかざしてください</div>
+      <div id="debug" class="debug-info">状態: 待機中</div>
+    </div>
   </div>
 
   <script>
-    // ★ ご自身のGAS WebアプリURL（/exec）に書き換えてください
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxgbALNTkiPBdrKir-yIW_5WrE3vr815grDmAlyp-IsC7ztAdZjPHZcgkZELD_1jwq_qw/exec";
+    // ★ ご自身のGAS WebアプリURL（.../exec）に書き換えてください
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+    const STORAGE_KEY_GATE = "qr_checkin_gate_number";
+    const STORAGE_KEY_MODE = "qr_checkin_scan_mode";
 
-    // 読み上げ終了後に自動で次のQRコード待機へ戻るまでの余白時間（ミリ秒）
     const RETURN_DELAY_MS = 1200;
-    // 音声合成が発火しなかった場合の最大待機時間（ミリ秒）
     const FALLBACK_TIMEOUT_MS = 4500;
 
     let html5QrCode = null;
+    let isScannerRunning = false;
     let isProcessing = false;
     let returnTimer = null;
+    let scanTicks = 0;
 
-    function startScanner() {
-      html5QrCode = new Html5Qrcode("reader");
-      const config = { fps: 10, qrbox: { width: 230, height: 230 } };
+    let currentGate = "";
+    let currentMode = "camera"; // "camera" | "usb"
 
-      html5QrCode.start(
-        { facingMode: "environment" },
-        config,
-        onScanSuccess,
-        () => {}
-      ).catch(err => {
-        setResult("error", "カメラを起動できませんでした: " + err);
+    function setDebug(text) {
+      const el = document.getElementById("debug");
+      if (el) el.textContent = text;
+    }
+
+    function getSelectedMode() {
+      const checked = document.querySelector('input[name="scanMode"]:checked');
+      return checked ? checked.value : "camera";
+    }
+
+    function setSelectedMode(mode) {
+      const target = document.querySelector(`input[name="scanMode"][value="${mode}"]`);
+      if (target) target.checked = true;
+    }
+
+    function focusUsbInput() {
+      if (currentMode !== "usb" || isProcessing) return;
+      const usbInput = document.getElementById("usbScannerInput");
+      if (usbInput && document.activeElement !== usbInput) {
+        usbInput.focus({ preventScroll: true });
+      }
+    }
+
+    function initSetupScreen() {
+      const input = document.getElementById("locationNumberInput");
+      const savedGate = localStorage.getItem(STORAGE_KEY_GATE) || "";
+      const savedMode = localStorage.getItem(STORAGE_KEY_MODE) || "camera";
+
+      if (savedGate) input.value = savedGate;
+      setSelectedMode(savedMode);
+
+      input.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+          beginCheckin();
+        }
+      });
+
+      const usbInput = document.getElementById("usbScannerInput");
+      usbInput.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleUsbEnter();
+        }
+      });
+
+      // USBモード中は画面クリック等でも入力欄へフォーカスを戻す
+      document.addEventListener("click", function(e) {
+        const scannerVisible = !document.getElementById("scannerScreen").classList.contains("hidden");
+        if (scannerVisible && currentMode === "usb" && !e.target.closest("button")) {
+          focusUsbInput();
+        }
       });
     }
 
-    function onScanSuccess(decodedText) {
-      if (isProcessing) return;
+    function handleUsbEnter() {
+      if (currentMode !== "usb" || isProcessing) return;
+
+      const usbInput = document.getElementById("usbScannerInput");
+      const raw = (usbInput.value || "").trim();
+      usbInput.value = "";
+
+      if (!raw) return;
+
+      // 数字のみ抽出して13桁JANコードを確認（13桁以外の数字や形式も必要に応じて送信可）
+      const digitsOnly = raw.replace(/\D/g, "");
+      if (!/^\d{13}$/.test(digitsOnly)) {
+        isProcessing = true;
+        setDebug("状態: USB読取桁数確認 - 入力値: " + raw);
+        setResult("error", `13桁の数字ではありません（読取値: ${raw}）`);
+        speakAndResume("13桁の数字を読み取ってください");
+        return;
+      }
+
       isProcessing = true;
+      if (returnTimer) {
+        clearTimeout(returnTimer);
+        returnTimer = null;
+      }
+
+      setDebug(`状態: USB読取 (${digitsOnly}) -> 番号 [${currentGate}] で照合中...`);
+      setResult("waiting", "照合中...");
+      sendCheckInRequest(digitsOnly, currentGate);
+    }
+
+    async function beginCheckin() {
+      const input = document.getElementById("locationNumberInput");
+      const val = (input.value || "").trim();
+      if (!val) {
+        alert("受付番号を入力してください。");
+        input.focus();
+        return;
+      }
+
+      currentGate = val;
+      currentMode = getSelectedMode();
+
+      localStorage.setItem(STORAGE_KEY_GATE, currentGate);
+      localStorage.setItem(STORAGE_KEY_MODE, currentMode);
+
+      document.getElementById("currentGateLabel").textContent = currentGate;
+      document.getElementById("currentModeLabel").textContent =
+        currentMode === "usb" ? "USBコードリーダー" : "Webカメラ";
+
+      document.getElementById("setupScreen").classList.add("hidden");
+      document.getElementById("scannerScreen").classList.remove("hidden");
+
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+
+      if (currentMode === "usb") {
+        await stopScanner();
+        document.getElementById("cameraArea").classList.add("hidden");
+        document.getElementById("usbArea").classList.remove("hidden");
+        const usbInput = document.getElementById("usbScannerInput");
+        usbInput.value = "";
+        isProcessing = false;
+        setResult("waiting", "コードを読み取ってください");
+        setDebug(`状態: USBリーダー待機中（番号: ${currentGate}）`);
+        setTimeout(focusUsbInput, 50);
+      } else {
+        document.getElementById("usbArea").classList.add("hidden");
+        document.getElementById("cameraArea").classList.remove("hidden");
+        await startScanner();
+      }
+    }
+
+    async function openSetupScreen() {
+      if (returnTimer) {
+        clearTimeout(returnTimer);
+        returnTimer = null;
+      }
+      isProcessing = false;
+
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+
+      await stopScanner();
+
+      document.getElementById("scannerScreen").classList.add("hidden");
+      document.getElementById("setupScreen").classList.remove("hidden");
+      document.getElementById("locationNumberInput").focus();
+    }
+
+    async function stopScanner() {
+      if (html5QrCode && isScannerRunning) {
+        try {
+          await html5QrCode.stop();
+        } catch (e) {}
+      }
+      if (html5QrCode) {
+        try {
+          await html5QrCode.clear();
+        } catch (e) {}
+        html5QrCode = null;
+      }
+      isScannerRunning = false;
+    }
+
+    async function startScanner() {
+      if (typeof Html5Qrcode === "undefined") {
+        setResult("error", "QRコード読取ライブラリの読み込みに失敗しました。");
+        setDebug("状態: Html5Qrcode undefined");
+        return;
+      }
+
+      await stopScanner();
+      scanTicks = 0;
+      isProcessing = false;
+      setResult("waiting", "QRコードをかざしてください");
+      setDebug("状態: カメラ起動中... / 番号: " + currentGate);
+
+      try {
+        html5QrCode = new Html5Qrcode("reader", { verbose: false });
+        const cameras = await Html5Qrcode.getCameras();
+        if (!cameras || cameras.length === 0) {
+          setResult("error", "利用可能なカメラが見つかりません。");
+          setDebug("状態: カメラ一覧が空です");
+          return;
+        }
+
+        const backCam = cameras.find(c => /back|rear|environment/i.test(c.label));
+        const cameraId = backCam ? backCam.id : cameras[0].id;
+
+        const config = {
+          fps: 15,
+          qrbox: function(viewfinderWidth, viewfinderHeight) {
+            const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+            const size = Math.max(180, Math.floor(minEdge * 0.75));
+            return { width: size, height: size };
+          },
+          aspectRatio: 1.3333333
+        };
+
+        await html5QrCode.start(
+          cameraId,
+          config,
+          onScanSuccess,
+          onScanFailure
+        );
+
+        isScannerRunning = true;
+        setDebug(`状態: スキャン中（番号: ${currentGate}） / カメラ: ${backCam ? backCam.label : cameras[0].label}`);
+      } catch (err) {
+        setResult("error", "カメラを起動できませんでした: " + err);
+        setDebug("状態: 起動エラー - " + err);
+      }
+    }
+
+    function onScanFailure() {
+      if (!isProcessing && isScannerRunning && currentMode === "camera") {
+        scanTicks++;
+        if (scanTicks % 30 === 0) {
+          setDebug(`状態: スキャン中（番号: ${currentGate} / フレーム: ${scanTicks}）`);
+        }
+      }
+    }
+
+    function onScanSuccess(decodedText) {
+      if (isProcessing || currentMode !== "camera") return;
+      isProcessing = true;
+
+      setDebug(`状態: QR検出 (${decodedText}) -> 番号 [${currentGate}] で照合中...`);
 
       if (returnTimer) {
         clearTimeout(returnTimer);
@@ -95,16 +488,17 @@
       }
 
       if (html5QrCode && html5QrCode.isScanning) {
-        html5QrCode.pause(true);
+        try {
+          html5QrCode.pause(true);
+        } catch (e) {}
       }
 
       setResult("waiting", "照合中...");
-      sendCheckInRequest(decodedText);
+      sendCheckInRequest(decodedText, currentGate);
     }
 
-    async function sendCheckInRequest(code) {
+    async function sendCheckInRequest(code, gate) {
       try {
-        // GASのContentServiceはリダイレクト（302）を返すため redirect: "follow" を明示
         const response = await fetch(GAS_WEB_APP_URL, {
           method: "POST",
           redirect: "follow",
@@ -113,7 +507,8 @@
           },
           body: JSON.stringify({
             action: "checkin",
-            code: code
+            code: code,
+            gate: gate
           })
         });
 
@@ -122,9 +517,24 @@
         }
 
         const res = await response.json();
+        setDebug("状態: POST応答受信 (" + (res.status || "unknown") + ")");
         handleCheckInResult(res.status || "error", res.message || "応答メッセージがありません");
-      } catch (err) {
-        handleCheckInResult("error", "通信エラーが発生しました: " + err.message);
+      } catch (postErr) {
+        setDebug("状態: POST失敗(" + postErr.message + ") -> GET試行中...");
+        try {
+          const sep = GAS_WEB_APP_URL.indexOf("?") === -1 ? "?" : "&";
+          const getUrl = `${GAS_WEB_APP_URL}${sep}code=${encodeURIComponent(code)}&gate=${encodeURIComponent(gate)}`;
+          const getResp = await fetch(getUrl, { method: "GET", redirect: "follow" });
+          if (!getResp.ok) {
+            throw new Error("GET HTTP " + getResp.status);
+          }
+          const getRes = await getResp.json();
+          setDebug("状態: GET応答受信 (" + (getRes.status || "unknown") + ")");
+          handleCheckInResult(getRes.status || "error", getRes.message || "応答メッセージがありません");
+        } catch (getErr) {
+          setDebug("状態: 通信完全失敗 - POST: " + postErr.message + " / GET: " + getErr.message);
+          handleCheckInResult("error", "通信エラーが発生しました: " + getErr.message);
+        }
       }
     }
 
@@ -155,7 +565,6 @@
           scheduleResume(delay);
         };
 
-        // 音声合成が環境によってonendを呼ばないケースに備えたフォールバック
         const safetyTimer = setTimeout(() => {
           finishOnce(0);
         }, FALLBACK_TIMEOUT_MS);
@@ -184,12 +593,21 @@
 
     function resumeWaiting() {
       isProcessing = false;
-      setResult("waiting", "QRコードをかざしてください");
-      if (html5QrCode) {
-        try {
-          html5QrCode.resume();
-        } catch (e) {
-          // すでに動作中または停止中の場合は無視
+      scanTicks = 0;
+
+      if (currentMode === "usb") {
+        setResult("waiting", "コードを読み取ってください");
+        setDebug(`状態: USBリーダー待機中（番号: ${currentGate}）`);
+        const usbInput = document.getElementById("usbScannerInput");
+        if (usbInput) usbInput.value = "";
+        focusUsbInput();
+      } else {
+        setResult("waiting", "QRコードをかざしてください");
+        setDebug(`状態: 次のQRコード待機中（番号: ${currentGate}）`);
+        if (html5QrCode && isScannerRunning) {
+          try {
+            html5QrCode.resume();
+          } catch (e) {}
         }
       }
     }
@@ -200,7 +618,7 @@
       el.textContent = text;
     }
 
-    window.addEventListener("DOMContentLoaded", startScanner);
+    window.addEventListener("DOMContentLoaded", initSetupScreen);
   </script>
 </body>
 </html>
