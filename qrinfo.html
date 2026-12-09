@@ -256,4 +256,422 @@
     let japaneseVoice = null;
 
     function setDebug(text) {
-      const
+      const el = document.getElementById("debug");
+      if (el) el.textContent = text;
+    }
+
+    function loadJapaneseVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      japaneseVoice =
+        voices.find(v => /^ja(-|_)?JP$/i.test(v.lang)) ||
+        voices.find(v => /^ja/i.test(v.lang)) ||
+        null;
+    }
+
+    function unlockSpeechEngine() {
+      if (!("speechSynthesis" in window)) return;
+      loadJapaneseVoice();
+      try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      } catch (e) {}
+    }
+
+    function getSelectedMode() {
+      const checked = document.querySelector('input[name="scanMode"]:checked');
+      return checked ? checked.value : "camera";
+    }
+
+    function setSelectedMode(mode) {
+      const target = document.querySelector(`input[name="scanMode"][value="${mode}"]`);
+      if (target) target.checked = true;
+    }
+
+    function focusUsbInput() {
+      if (currentMode !== "usb" || isProcessing) return;
+      const usbInput = document.getElementById("usbScannerInput");
+      if (usbInput && document.activeElement !== usbInput) {
+        usbInput.focus({ preventScroll: true });
+      }
+    }
+
+    function initSetupScreen() {
+      loadJapaneseVoice();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = loadJapaneseVoice;
+      }
+
+      const input = document.getElementById("receptionNumberInput");
+      const savedReceptionNo = localStorage.getItem(STORAGE_KEY_RECEPTION_NO) || "";
+      const savedMode = localStorage.getItem(STORAGE_KEY_MODE) || "camera";
+
+      if (savedReceptionNo) input.value = savedReceptionNo;
+      setSelectedMode(savedMode);
+
+      input.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+          beginCheckin();
+        }
+      });
+
+      const usbInput = document.getElementById("usbScannerInput");
+      usbInput.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleUsbEnter();
+        }
+      });
+
+      document.addEventListener("click", function(e) {
+        unlockSpeechEngine();
+        const scannerVisible = !document.getElementById("scannerScreen").classList.contains("hidden");
+        if (scannerVisible && currentMode === "usb" && !e.target.closest("button")) {
+          focusUsbInput();
+        }
+      });
+    }
+
+    function handleUsbEnter() {
+      if (currentMode !== "usb" || isProcessing) return;
+
+      const usbInput = document.getElementById("usbScannerInput");
+      const raw = (usbInput.value || "").trim();
+      usbInput.value = "";
+
+      if (!raw) return;
+
+      const digitsOnly = raw.replace(/\D/g, "");
+      if (!/^\d{13}$/.test(digitsOnly)) {
+        isProcessing = true;
+        setDebug("状態: USB読取桁数確認 - 入力値: " + raw);
+        setResult("error", `13桁の数字ではありません（読取値: ${raw}）`);
+        speakAndResume("13桁の数字を読み取ってください");
+        return;
+      }
+
+      isProcessing = true;
+      if (returnTimer) {
+        clearTimeout(returnTimer);
+        returnTimer = null;
+      }
+
+      setDebug(`状態: USB読取 (${digitsOnly}) -> 受付NO [${currentReceptionNo}] で照合中...`);
+      setResult("waiting", "照合中...");
+      sendCheckInRequest(digitsOnly, currentReceptionNo);
+    }
+
+    async function beginCheckin() {
+      const input = document.getElementById("receptionNumberInput");
+      const val = (input.value || "").trim();
+      if (!val) {
+        alert("受付NOを入力してください。");
+        input.focus();
+        return;
+      }
+
+      currentReceptionNo = val;
+      currentMode = getSelectedMode();
+
+      localStorage.setItem(STORAGE_KEY_RECEPTION_NO, currentReceptionNo);
+      localStorage.setItem(STORAGE_KEY_MODE, currentMode);
+
+      document.getElementById("currentReceptionNoLabel").textContent = currentReceptionNo;
+      document.getElementById("currentModeLabel").textContent =
+        currentMode === "usb" ? "USBコードリーダー" : "Webカメラ";
+
+      document.getElementById("setupScreen").classList.add("hidden");
+      document.getElementById("scannerScreen").classList.remove("hidden");
+
+      unlockSpeechEngine();
+
+      if (currentMode === "usb") {
+        await stopScanner();
+        document.getElementById("cameraArea").classList.add("hidden");
+        document.getElementById("usbArea").classList.remove("hidden");
+        const usbInput = document.getElementById("usbScannerInput");
+        usbInput.value = "";
+        isProcessing = false;
+        setResult("waiting", "コードを読み取ってください");
+        setDebug(`状態: USBリーダー待機中（受付NO: ${currentReceptionNo}）`);
+        setTimeout(focusUsbInput, 50);
+      } else {
+        document.getElementById("usbArea").classList.add("hidden");
+        document.getElementById("cameraArea").classList.remove("hidden");
+        await startScanner();
+      }
+    }
+
+    async function openSetupScreen() {
+      if (returnTimer) {
+        clearTimeout(returnTimer);
+        returnTimer = null;
+      }
+      if (speakTimer) {
+        clearTimeout(speakTimer);
+        speakTimer = null;
+      }
+      isProcessing = false;
+
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+
+      await stopScanner();
+
+      document.getElementById("scannerScreen").classList.add("hidden");
+      document.getElementById("setupScreen").classList.remove("hidden");
+      document.getElementById("receptionNumberInput").focus();
+    }
+
+    async function stopScanner() {
+      if (html5QrCode && isScannerRunning) {
+        try {
+          await html5QrCode.stop();
+        } catch (e) {}
+      }
+      if (html5QrCode) {
+        try {
+          await html5QrCode.clear();
+        } catch (e) {}
+        html5QrCode = null;
+      }
+      isScannerRunning = false;
+    }
+
+    async function startScanner() {
+      if (typeof Html5Qrcode === "undefined") {
+        setResult("error", "QRコード読取ライブラリの読み込みに失敗しました。");
+        setDebug("状態: Html5Qrcode undefined");
+        return;
+      }
+
+      await stopScanner();
+      scanTicks = 0;
+      isProcessing = false;
+      setResult("waiting", "QRコードをかざしてください");
+      setDebug("状態: カメラ起動中... / 受付NO: " + currentReceptionNo);
+
+      try {
+        html5QrCode = new Html5Qrcode("reader", { verbose: false });
+        const cameras = await Html5Qrcode.getCameras();
+        if (!cameras || cameras.length === 0) {
+          setResult("error", "利用可能なカメラが見つかりません。");
+          setDebug("状態: カメラ一覧が空です");
+          return;
+        }
+
+        const backCam = cameras.find(c => /back|rear|environment/i.test(c.label));
+        const cameraId = backCam ? backCam.id : cameras[0].id;
+
+        const config = {
+          fps: 15,
+          qrbox: function(viewfinderWidth, viewfinderHeight) {
+            const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+            const size = Math.max(180, Math.floor(minEdge * 0.75));
+            return { width: size, height: size };
+          },
+          aspectRatio: 1.3333333
+        };
+
+        await html5QrCode.start(
+          cameraId,
+          config,
+          onScanSuccess,
+          onScanFailure
+        );
+
+        isScannerRunning = true;
+        setDebug(`状態: スキャン中（受付NO: ${currentReceptionNo}） / カメラ: ${backCam ? backCam.label : cameras[0].label}`);
+      } catch (err) {
+        setResult("error", "カメラを起動できませんでした: " + err);
+        setDebug("状態: 起動エラー - " + err);
+      }
+    }
+
+    function onScanFailure() {
+      if (!isProcessing && isScannerRunning && currentMode === "camera") {
+        scanTicks++;
+        if (scanTicks % 30 === 0) {
+          setDebug(`状態: スキャン中（受付NO: ${currentReceptionNo} / フレーム: ${scanTicks}）`);
+        }
+      }
+    }
+
+    function onScanSuccess(decodedText) {
+      if (isProcessing || currentMode !== "camera") return;
+      isProcessing = true;
+
+      setDebug(`状態: QR検出 (${decodedText}) -> 受付NO [${currentReceptionNo}] で照合中...`);
+
+      if (returnTimer) {
+        clearTimeout(returnTimer);
+        returnTimer = null;
+      }
+
+      if (html5QrCode && html5QrCode.isScanning) {
+        try {
+          html5QrCode.pause(true);
+        } catch (e) {}
+      }
+
+      setResult("waiting", "照合中...");
+      sendCheckInRequest(decodedText, currentReceptionNo);
+    }
+
+    async function sendCheckInRequest(code, receptionNo) {
+      try {
+        const response = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            action: "checkin",
+            code: code,
+            receptionNo: receptionNo,
+            gate: receptionNo
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const res = await response.json();
+        setDebug("状態: POST応答受信 (" + (res.status || "unknown") + ")");
+        handleCheckInResult(res.status || "error", res.message || "応答メッセージがありません");
+      } catch (postErr) {
+        setDebug("状態: POST失敗(" + postErr.message + ") -> GET試行中...");
+        try {
+          const sep = GAS_WEB_APP_URL.indexOf("?") === -1 ? "?" : "&";
+          const getUrl = `${GAS_WEB_APP_URL}${sep}code=${encodeURIComponent(code)}&receptionNo=${encodeURIComponent(receptionNo)}`;
+          const getResp = await fetch(getUrl, { method: "GET", redirect: "follow" });
+          if (!getResp.ok) {
+            throw new Error("GET HTTP " + getResp.status);
+          }
+          const getRes = await getResp.json();
+          setDebug("状態: GET応答受信 (" + (getRes.status || "unknown") + ")");
+          handleCheckInResult(getRes.status || "error", getRes.message || "応答メッセージがありません");
+        } catch (getErr) {
+          setDebug("状態: 通信完全失敗 - POST: " + postErr.message + " / GET: " + getErr.message);
+          handleCheckInResult("error", "通信エラーが発生しました: " + getErr.message);
+        }
+      }
+    }
+
+    function handleCheckInResult(statusType, message) {
+      setResult(statusType, message);
+      speakAndResume(message);
+    }
+
+    function speakAndResume(text) {
+      if (!("speechSynthesis" in window) || !text) {
+        scheduleResume(2500);
+        return;
+      }
+
+      if (speakTimer) {
+        clearTimeout(speakTimer);
+        speakTimer = null;
+      }
+
+      let resumed = false;
+      const finishOnce = (delay) => {
+        if (resumed) return;
+        resumed = true;
+        if (returnTimer) clearTimeout(returnTimer);
+        scheduleResume(delay);
+      };
+
+      const safetyTimer = setTimeout(() => {
+        finishOnce(0);
+      }, FALLBACK_TIMEOUT_MS);
+
+      try {
+        loadJapaneseVoice();
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+        window.speechSynthesis.cancel();
+
+        speakTimer = setTimeout(() => {
+          try {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = "ja-JP";
+            if (japaneseVoice) {
+              utterance.voice = japaneseVoice;
+            }
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+
+            utterance.onstart = () => {
+              setDebug("状態: 音声読み上げ中...");
+            };
+
+            utterance.onend = () => {
+              clearTimeout(safetyTimer);
+              finishOnce(RETURN_DELAY_MS);
+            };
+
+            utterance.onerror = (ev) => {
+              clearTimeout(safetyTimer);
+              setDebug("状態: 音声エラー(" + (ev && ev.error ? ev.error : "unknown") + ") -> 自動復帰");
+              finishOnce(RETURN_DELAY_MS);
+            };
+
+            window.speechSynthesis.speak(utterance);
+          } catch (innerErr) {
+            clearTimeout(safetyTimer);
+            setDebug("状態: speak例外 - " + innerErr.message);
+            finishOnce(2000);
+          }
+        }, 60);
+      } catch (e) {
+        clearTimeout(safetyTimer);
+        setDebug("状態: 音声合成初期化エラー - " + e.message);
+        scheduleResume(2500);
+      }
+    }
+
+    function scheduleResume(delayMs) {
+      returnTimer = setTimeout(() => {
+        resumeWaiting();
+      }, delayMs);
+    }
+
+    function resumeWaiting() {
+      isProcessing = false;
+      scanTicks = 0;
+
+      if (currentMode === "usb") {
+        setResult("waiting", "コードを読み取ってください");
+        setDebug(`状態: USBリーダー待機中（受付NO: ${currentReceptionNo}）`);
+        const usbInput = document.getElementById("usbScannerInput");
+        if (usbInput) usbInput.value = "";
+        focusUsbInput();
+      } else {
+        setResult("waiting", "QRコードをかざしてください");
+        setDebug(`状態: 次のQRコード待機中（受付NO: ${currentReceptionNo}）`);
+        if (html5QrCode && isScannerRunning) {
+          try {
+            html5QrCode.resume();
+          } catch (e) {}
+        }
+      }
+    }
+
+    function setResult(type, text) {
+      const el = document.getElementById("result");
+      el.className = "result-box " + type;
+      el.textContent = text;
+    }
+
+    window.addEventListener("DOMContentLoaded", initSetupScreen);
+  </script>
+</body>
+</html>
