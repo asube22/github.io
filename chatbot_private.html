@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>東京工芸大学 CampusPlan事務サポートAI</title>
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --primary-light: #e8f0fe;
+      --bg-outer: #f0f2f5;
+      --bg-chat: #f8fafc;
+      --user-bubble: #1a73e8;
+      --bot-bubble: #ffffff;
+      --border-color: #e2e8f0;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+    }
+
+    #chat-screen {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 780px;
+      height: 100dvh;
+      background-color: var(--bg-chat);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    /* ヘッダー */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+    }
+    .header-left { display: flex; flex-direction: column; min-width: 0; }
+    .header-left h2 {
+      font-size: 1.02rem; font-weight: 700; color: var(--text-main);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .header-left span {
+      font-size: 0.72rem; color: var(--text-sub); margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .lang-wrapper {
+      display: flex; align-items: center;
+      background: #f1f5f9; border: 1px solid var(--border-color);
+      border-radius: 20px; padding: 0 8px;
+    }
+    .lang-wrapper svg { width: 15px; height: 15px; color: var(--primary); flex-shrink: 0; }
+    .lang-select {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 6px 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      max-width: 145px;
+    }
+
+    .pill-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .pill-btn svg { width: 15px; height: 15px; }
+    .pill-btn:hover { background: #e2e8f0; }
+    .pill-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* メッセージエリア */
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .msg-wrapper { display: flex; flex-direction: column; max-width: 85%; }
+    .msg-wrapper.user { align-self: flex-end; align-items: flex-end; }
+    .msg-wrapper.bot { align-self: flex-start; align-items: flex-start; }
+
+    .msg-bubble {
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      word-break: break-word;
+    }
+    .user .msg-bubble {
+      background: var(--user-bubble);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      white-space: pre-wrap;
+      box-shadow: 0 1px 3px rgba(26, 115, 232, 0.2);
+    }
+    .bot .msg-bubble {
+      background: var(--bot-bubble);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .bot .msg-bubble strong { font-weight: 700; color: var(--primary); }
+    .msg-time { font-size: 0.7rem; color: var(--text-sub); margin-top: 4px; padding: 0 4px; }
+
+    /* ローディング */
+    .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+    .typing span {
+      width: 7px; height: 7px; background: #94a3b8; border-radius: 50%;
+      animation: bounce 1.3s infinite ease-in-out both;
+    }
+    .typing span:nth-child(1) { animation-delay: -0.32s; }
+    .typing span:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    /* クイック質問チップ */
+    #quick-chips {
+      display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px;
+      background: transparent; scrollbar-width: none;
+    }
+    #quick-chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; background: #ffffff; border: 1px solid var(--border-color);
+      color: var(--primary); padding: 7px 14px; border-radius: 20px;
+      font-size: 0.8rem; font-weight: 500; cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .chip:hover, .chip:active { background: var(--primary-light); }
+
+    /* 下部入力エリア */
+    #input-area {
+      background: #ffffff;
+      border-top: 1px solid var(--border-color);
+      padding: 10px 12px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    #msg-input {
+      flex: 1; border: 1px solid var(--border-color); background: #f8fafc;
+      border-radius: 22px; padding: 10px 16px; font-size: 16px;
+      font-family: inherit; line-height: 1.4; max-height: 110px;
+      resize: none; outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    #msg-input:focus { border-color: var(--primary); background: #ffffff; }
+
+    .circle-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: none; flex-shrink: 0;
+      display: flex; justify-content: center; align-items: center;
+      cursor: pointer; transition: 0.15s;
+    }
+    .circle-btn svg { width: 20px; height: 20px; }
+    #mic-btn { background: #f1f5f9; color: var(--text-main); }
+    #mic-btn:hover { background: #e2e8f0; }
+    #mic-btn.recording { background: #dc2626; color: #ffffff; animation: pulse 1.2s infinite; }
+    #send-btn { background: var(--primary); color: #ffffff; }
+    #send-btn:hover:not(:disabled) { background: var(--primary-hover); }
+    #send-btn:disabled { background: #93c5fd; cursor: not-allowed; }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+      70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    @media (max-width: 520px) {
+      .header-left span { display: none; }
+      .pill-btn { padding: 6px 8px; font-size: 0.74rem; }
+      .lang-select { max-width: 115px; font-size: 0.74rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="chat-screen">
+    <header>
+      <div class="header-left">
+        <h2 id="ui-title">東京工芸大学 CampusPlan事務サポートAI</h2>
+        <span id="ui-subtitle">支出起案・備品購入・補助金支払い・CampusPlan操作検索</span>
+      </div>
+      <div class="header-right">
+        <div class="lang-wrapper" title="Language">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <select id="lang-select" class="lang-select" onchange="changeLanguage(this.value)">
+            <option value="ja">日本語</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文 (香港/台灣)</option>
+            <option value="ko">한국어</option>
+            <option value="en">English</option>
+            <option value="my">မြန်မာ (Myanmar)</option>
+            <option value="mn">Монгол (Mongolian)</option>
+            <option value="vi">Tiếng Việt</option>
+            <option value="tl">Filipino (Tagalog)</option>
+            <option value="ne">नेपाली (Nepali)</option>
+            <option value="ms">Bahasa Melayu</option>
+            <option value="kk-ru">Қазақша / Русский</option>
+            <option value="fr">Français</option>
+            <option value="id">Bahasa Indonesia</option>
+            <option value="es">Español</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="ar">العربية (Arabic)</option>
+          </select>
+        </div>
+        <button id="tts-toggle" class="pill-btn" onclick="toggleTTS()"></button>
+        <button id="clear-btn" class="pill-btn" onclick="clearChat()">履歴クリア</button>
+      </div>
+    </header>
+
+    <div id="chat-box"></div>
+
+    <div id="quick-chips">
+      <button class="chip" id="chip-0" onclick="sendQuick(0)">支出起案の手順・ルール</button>
+      <button class="chip" id="chip-1" onclick="sendQuick(1)">教育研究機器備品購入</button>
+      <button class="chip" id="chip-2" onclick="sendQuick(2)">補助金支払い・精算</button>
+    </div>
+
+    <div id="input-area">
+      <button id="mic-btn" class="circle-btn" onclick="toggleVoiceInput()" title="Voice Input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </button>
+      <textarea id="msg-input" rows="1" maxlength="1000" placeholder="支出起案・備品購入・補助金支払い・CampusPlan操作について質問する..." oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
+      <button id="send-btn" class="circle-btn" onclick="sendMessage()" title="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ▼ 実際の運用環境に合わせて設定してください（225行目）
+    const GAS_API_URL = "https://script.google.com/macros/s/あなたのGAS_ID/exec";
+    const MAX_MESSAGE_LENGTH = 1000;
+
+    const SVG_VOL_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+    const SVG_VOL_ON  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
+
+    // 全17言語（東京工芸大学 CampusPlan事務サポート）UI辞書
+    const I18N = {
+      "ja": {
+        speechLang: "ja-JP", dir: "ltr",
+        title: "東京工芸大学 CampusPlan事務サポートAI", subtitle: "支出起案・備品購入・補助金支払い・CampusPlan操作検索",
+        ttsOn: "読み上げON", ttsOff: "読み上げOFF", clear: "履歴クリア",
+        placeholder: "支出起案・備品購入・補助金支払い・CampusPlan操作について質問する（1000文字以内）...", listening: "お話しください...",
+        welcome: "こんにちは！東京工芸大学 CampusPlan事務サポートAIです。\n本学のCampusPlanマニュアルや各種規程をもとに、支出起案・教育研究機器備品購入・補助金支払いなどの手続きをご案内します。下の質問例や音声入力もご利用いただけます。",
+        chips: [
+          { label: "支出起案の手順・ルール", query: "CampusPlanでの支出起案の手順や必要な添付書類・承認ルールを教えてください" },
+          { label: "教育研究機器備品購入", query: "教育研究機器や備品を購入する際の手続き・見積・検収フローについて教えてください" },
+          { label: "補助金支払い・精算", query: "補助金の支払い手続きや精算・必要書類に関するルールをまとめてください" }
+        ],
+        tooLong: "質問は1000文字以内で入力してください。",
+        netError: "通信エラーが発生しました。ネットワーク接続を確認して再度お試しください。",
+        emptyReply: "応答を取得できませんでした。"
+      },
+      "zh-CN": {
+        speechLang: "zh-CN", dir: "ltr",
+        title: "东京工艺大学 CampusPlan事务支持AI", subtitle: "支出请示・设备采购・补助金支付・CampusPlan操作检索",
+        ttsOn: "朗读开启", ttsOff: "朗读关闭", clear: "清空记录",
+        placeholder: "请输入关于支出请示、设备采购、补助金支付或CampusPlan操作的问题（1000字以内）...", listening: "请说话...",
+        welcome: "您好！欢迎使用东京工艺大学CampusPlan事务支持AI。\n我将根据本校CampusPlan手册及相关规定，为您解答支出请示、教育研究设备采购、补助金支付等手续。您也可以使用下方的常见问题或语音输入。",
+        chips: [
+          { label: "支出请示流程与规则", query: "请说明在CampusPlan中进行支出请示的步骤、所需附件及审批规则。" },
+          { label: "教育研究设备采购", query: "请说明购买教育研究仪器或设备的办理流程、报价与验收要求。" },
+          { label: "补助金支付与结算", query: "请总结补助金支付手续、报销结算及所需文件的相关规定。" }
+        ],
+        tooLong: "请输入1000字以内的问题。",
+        netError: "发生通信错误，请检查网络连接后重试。",
+        emptyReply: "未能获取回复。"
+      },
+      "zh-TW": {
+        speechLang: "zh-TW", dir: "ltr",
+        title: "東京工藝大學 CampusPlan事務支援AI", subtitle: "支出請示・設備採購・補助金支付・CampusPlan操作檢索",
+        ttsOn: "朗讀開啟", ttsOff: "朗讀關閉", clear: "清除紀錄",
+        placeholder: "請輸入關於支出請示、設備採購、補助金支付或CampusPlan操作的問題（1000字以內）...", listening: "請說話...",
+        welcome: "您好！歡迎使用東京工藝大學CampusPlan事務支援AI。\n我將根據本校CampusPlan手冊及相關規定，為您解答支出請示、教育研究設備採購、補助金支付等手續。您也可以使用下方的常見問題或語音輸入。",
+        chips: [
+          { label: "支出請示流程與規定", query: "請說明在CampusPlan中進行支出請示的步驟、所需附件及審核規定。" },
+          { label: "教育研究設備採購", query: "請說明購買教育研究儀器或設備的辦理流程、報價與驗收要求。" },
+          { label: "補助金支付與核銷", query: "請總結補助金支付手續、經費核銷及所需文件的相關規定。" }
+        ],
+        tooLong: "請輸入1000字以內的問題。",
+        netError: "發生通訊錯誤，請檢查網路連線後再試。",
+        emptyReply: "未能取得回覆。"
+      },
+      "ko": {
+        speechLang: "ko-KR", dir: "ltr",
+        title: "도쿄공예대학 CampusPlan 사무 지원 AI", subtitle: "지출기안·비품구입·보조금지급·CampusPlan 매뉴얼 검색",
+        ttsOn: "음성읽기 ON", ttsOff: "음성읽기 OFF", clear: "기록 삭제",
+        placeholder: "지출기안, 비품구입, 보조금지급, CampusPlan 조작 등에 대해 질문하세요 (1000자 이내)...", listening: "말씀해 주세요...",
+        welcome: "안녕하세요! 도쿄공예대학 CampusPlan 사무 지원 AI입니다.\n본교 CampusPlan 매뉴얼과 관련 규정을 바탕으로 지출기안, 교육연구기기 비품구입, 보조금 지급 등의 절차를 안내해 드립니다. 아래 질문 예시나 음성 입력도 이용하실 수 있습니다.",
+        chips: [
+          { label: "지출기안 절차 및 규정", query: "CampusPlan에서 지출기안을 작성하는 절차와 필수 첨부서류, 승인 규정을 알려주세요." },
+          { label: "교육연구기기 비품구입", query: "교육연구기기 및 비품을 구입할 때의 절차, 견적 및 검수 흐름을 알려주세요." },
+          { label: "보조금 지급 및 정산", query: "보조금 지급 절차와 정산 및 필요 서류에 관한 규정을 요약해 주세요." }
+        ],
+        tooLong: "질문은 1,000자 이내로 입력해 주세요.",
+        netError: "통신 오류가 발생했습니다. 네트워크 연결을 확인한 후 다시 시도해 주세요.",
+        emptyReply: "응답을 가져올 수 없습니다."
+      },
+      "en": {
+        speechLang: "en-US", dir: "ltr",
+        title: "TPU CampusPlan Admin Support AI", subtitle: "Expenditure Requests, Equipment Purchasing, Subsidies & CampusPlan Guide",
+        ttsOn: "Voice ON", ttsOff: "Voice OFF", clear: "Clear",
+        placeholder: "Ask about expenditure requests, equipment purchasing, subsidies, or CampusPlan (max 1000 chars)...", listening: "Listening...",
+        welcome: "Hello! Welcome to the Tokyo Polytechnic University CampusPlan Admin Support AI.\nI provide guidance on expenditure requests, educational/research equipment purchasing, and subsidy payments based on CampusPlan manuals and university regulations. You can also use the sample questions below or voice input.",
+        chips: [
+          { label: "Expenditure Request Rules", query: "Explain the steps, required documents, and approval rules for expenditure requests in CampusPlan." },
+          { label: "Equipment & Asset Purchasing", query: "Explain the procedures, quotes, and inspection flow for purchasing educational/research equipment." },
+          { label: "Subsidy Payment & Settlement", query: "Summarize the rules for subsidy payments, settlement, and required documentation." }
+        ],
+        tooLong: "Please enter your question within 1,000 characters.",
+        netError: "A network error occurred. Please check your connection and try again.",
+        emptyReply: "Could not retrieve a response."
+      },
+      "my": {
+        speechLang: "my-MM", dir: "ltr",
+        title: "တိုကျိုပိုလီတက်ခ်နစ်တက္ကသိုလ် CampusPlan ရုံးလုပ်ငန်း AI", subtitle: "အသုံးစရိတ်တင်ပြခြင်း၊ ပစ္စည်းဝယ်ယူခြင်းနှင့် ထောက်ပံ့ကြေးလမ်းညွှန်",
+        ttsOn: "အသံဖွင့်", ttsOff: "အသံပိတ်", clear: "ရှင်းလင်းမည်",
+        placeholder: "အသုံးစရိတ်တင်ပြခြင်း၊ ပစ္စည်းဝယ်ယူခြင်းနှင့် ထောက်ပံ့ကြေးအကြောင်း မေးမြန်းပါ...", listening: "ပြောပါ...",
+        welcome: "မင်္ဂလာပါ! တိုကျိုပိုလီတက်ခ်နစ်တက္ကသိုလ် CampusPlan ရုံးလုပ်ငန်း AI မှ ကြိုဆိုပါသည်။\nCampusPlan လက်စွဲစာအုပ်များအပေါ် အခြေခံ၍ အသုံးစရိတ်တင်ပြခြင်း၊ ပစ္စည်းဝယ်ယူခြင်းနှင့် ထောက်ပံ့ကြေးပေးချေခြင်းများကို ဖြေကြားပေးပါမည်။",
+        chips: [
+          { label: "အသုံးစရိတ်တင်ပြခြင်း လုပ်ငန်းစဉ်", query: "CampusPlan တွင် အသုံးစရိတ်တင်ပြခြင်း အဆင့်ဆင့်နှင့် လိုအပ်သော စာရွက်စာတမ်းများကို ရှင်းပြပါ။" },
+          { label: "သင်ကြားရေး/သုတေသန ပစ္စည်းဝယ်ယူခြင်း", query: "ပစ္စည်းကိရိယာများ ဝယ်ယူရာတွင် လိုက်နာရမည့် လုပ်ထုံးလုပ်နည်းနှင့် စစ်ဆေးမှုများကို ပြောပြပါ။" },
+          { label: "ထောက်ပံ့ကြေးပေးချေခြင်းနှင့် စာရင်းရှင်းတမ်း", query: "ထောက်ပံ့ကြေးပေးချေခြင်းနှင့် စာရင်းရှင်းတမ်းတင်ပြခြင်းဆိုင်ရာ စည်းမျဉ်းများကို အကျဉ်းချုပ်ပြောပြပါ။" }
+        ],
+        tooLong: "ကျေးဇူးပြု၍ စာလုံးရေ ၁,၀၀၀ အတွင်းသာ ရိုက်ထည့်ပါ။",
+        netError: "ကွန်ရက်ချိတ်ဆက်မှု အမှားအယွင်း ဖြစ်ပွားပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။",
+        emptyReply: "အဖြေမရရှိနိုင်ပါ။"
+      },
+      "mn": {
+        speechLang: "mn-MN", dir: "ltr",
+        title: "Токио Политехникийн Их Сургууль CampusPlan AI", subtitle: "Зардлын төсөл, тоног төхөөрөмж худалдан авалт, тэтгэмжийн заавар",
+        ttsOn: "Дуу ON", ttsOff: "Дуу OFF", clear: "Цэвэрлэх",
+        placeholder: "Зардал гаргах, тоног төхөөрөмж авах, тэтгэмж олгох талаар асуух (1000 тэмдэгт хүртэл)...", listening: "Ярина уу...",
+        welcome: "Сайн байна уу! Токио Политехникийн Их Сургуулийн CampusPlan туслах AI-д тавтай морил.\nCampusPlan гарын авлага болон дүрмийн дагуу зардал гаргах, тоног төхөөрөмж худалдан авах, тэтгэмж олгох журамд хариулна.",
+        chips: [
+          { label: "Зардал гаргах журам", query: "CampusPlan системд зардал гаргах хүсэлт илгээх алхмууд болон шаардлагатай баримтуудыг тайлбарлана уу." },
+          { label: "Сургалт, судалгааны тоног төхөөрөмж", query: "Тоног төхөөрөмж худалдан авах журам, үнийн санал болон хүлээн авах үйл явцыг тайлбарлана уу." },
+          { label: "Тэтгэмж олгох ба тооцоо", query: "Тэтгэмж олгох журам, тайлан тооцоо болон шаардлагатай бичиг баримтыг хураангуйлна уу." }
+        ],
+        tooLong: "Асуултаа 1,000 тэмдэгтэд багтаан оруулна уу.",
+        netError: "Сүлжээний алдаа гарлаа. Холболтоо шалгаад дахин оролдоно уу.",
+        emptyReply: "Хариулт авч чадсангүй."
+      },
+      "vi": {
+        speechLang: "vi-VN", dir: "ltr",
+        title: "AI Hỗ Trợ Hành Chính CampusPlan TPU", subtitle: "Lập phiếu chi, mua sắm thiết bị, thanh toán trợ cấp & hướng dẫn CampusPlan",
+        ttsOn: "Đọc: BẬT", ttsOff: "Đọc: TẮT", clear: "Xóa lịch sử",
+        placeholder: "Đặt câu hỏi về lập phiếu chi, mua thiết bị, trợ cấp hoặc CampusPlan (tối đa 1000 ký tự)...", listening: "Đang nghe...",
+        welcome: "Xin chào! Chào mừng bạn đến với AI Hỗ Trợ Hành Chính CampusPlan Đại học Bách khoa Tokyo.\nTôi hỗ trợ tra cứu quy trình lập phiếu chi, mua sắm thiết bị giáo dục/nghiên cứu và thanh toán trợ cấp dựa trên tài liệu CampusPlan.",
+        chips: [
+          { label: "Quy trình lập phiếu chi", query: "Hãy giải thích các bước lập phiếu chi trên CampusPlan, hồ sơ đính kèm và quy định phê duyệt." },
+          { label: "Mua sắm thiết bị đào tạo/nghiên cứu", query: "Hãy cho biết quy trình mua sắm thiết bị, báo giá và nghiệm thu tài sản." },
+          { label: "Thanh toán & quyết toán trợ cấp", query: "Tóm tắt quy định về thanh toán trợ cấp, quyết toán và giấy tờ cần thiết." }
+        ],
+        tooLong: "Vui lòng nhập câu hỏi trong vòng 1.000 ký tự.",
+        netError: "Đã xảy ra lỗi kết nối. Vui lòng kiểm tra mạng và thử lại.",
+        emptyReply: "Không thể nhận phản hồi."
+      },
+      "tl": {
+        speechLang: "fil-PH", dir: "ltr",
+        title: "TPU CampusPlan Admin Support AI", subtitle: "Expenditure, Equipment Purchasing, Subsidies & CampusPlan Guide",
+        ttsOn: "Boses: ON", ttsOff: "Boses: OFF", clear: "I-clear",
+        placeholder: "Magtanong tungkol sa expenditure, equipment purchasing, subsidies, o CampusPlan...", listening: "Nakikinig...",
+        welcome: "Kumusta! Maligayang pagdating sa Tokyo Polytechnic University CampusPlan Admin Support AI.\nNagbibigay ako ng gabay tungkol sa expenditure requests, equipment purchasing, at subsidy payments batay sa CampusPlan manuals.",
+        chips: [
+          { label: "Expenditure Request Steps", query: "Ipaliwanag ang mga hakbang, dokumento, at approval rules para sa expenditure request sa CampusPlan." },
+          { label: "Equipment Purchasing", query: "Ipaliwanag ang proseso, quotes, at inspection flow sa pagbili ng educational/research equipment." },
+          { label: "Subsidy Payment & Settlement", query: "Ibuod ang mga patakaran sa subsidy payment, settlement, at mga kailangang dokumento." }
+        ],
+        tooLong: "Mangyaring ilagay ang iyong tanong nang hindi hihigit sa 1,000 karakter.",
+        netError: "Nagkaroon ng error sa koneksyon. Pakisuri ang iyong internet at subukang muli.",
+        emptyReply: "Hindi makakuha ng tugon."
+      },
+      "ne": {
+        speechLang: "ne-NP", dir: "ltr",
+        title: "टोकियो पोलिटेक्निक विश्वविद्यालय CampusPlan AI", subtitle: "खर्च प्रक्रिया, उपकरण खरिद, अनुदान भुक्तानी र CampusPlan गाइड",
+        ttsOn: "आवाज ON", ttsOff: "आवाज OFF", clear: "सफा गर्नुहोस्",
+        placeholder: "खर्च प्रक्रिया, उपकरण खरिद, अनुदान वा CampusPlan बारे सोध्नुहोस् (१००० अक्षर भित्र)...", listening: "सुन्दैछ...",
+        welcome: "नमस्ते! टोकियो पोलिटेक्निक विश्वविद्यालय CampusPlan प्रशासनिक AI मा स्वागत छ।\nम CampusPlan म्यानुअल र नियमहरूका आधारमा खर्च प्रक्रिया, उपकरण खरिद र अनुदान भुक्तानीबारे जानकारी दिनेछु।",
+        chips: [
+          { label: "खर्च प्रक्रिया र नियम", query: "CampusPlan मा खर्च दर्ता गर्ने तरिका, आवश्यक कागजात र स्वीकृति नियम बताउनुहोस्।" },
+          { label: "उपकरण खरिद प्रक्रिया", query: "शैक्षिक तथा अनुसन्धान उपकरण खरिद गर्दाको प्रक्रिया, कोटेशन र जाँचबारे बताउनुहोस्।" },
+          { label: "अनुदान भुक्तानी र फर्स्यौट", query: "अनुदान भुक्तानी प्रक्रिया, फर्स्यौट र आवश्यक कागजातका नियमहरू संक्षेपमा बताउनुहोस्।" }
+        ],
+        tooLong: "कृपया १,००० अक्षर भित्र आफ्नो प्रश्न लेख्नुहोस्।",
+        netError: "नेटवर्क त्रुटि भयो। कृपया जडान जाँच गरी पुनः प्रयास गर्नुहोस्।",
+        emptyReply: "जवाफ प्राप्त गर्न सकिएन।"
+      },
+      "ms": {
+        speechLang: "ms-MY", dir: "ltr",
+        title: "AI Sokongan Pentadbiran CampusPlan TPU", subtitle: "Permohonan Perbelanjaan, Pembelian Peralatan, Subsidi & Panduan CampusPlan",
+        ttsOn: "Suara ON", ttsOff: "Suara OFF", clear: "Padam",
+        placeholder: "Tanya tentang permohonan perbelanjaan, pembelian peralatan, subsidi atau CampusPlan...", listening: "Mendengar...",
+        welcome: "Helo! Selamat datang ke AI Sokongan Pentadbiran CampusPlan Universiti Politeknik Tokyo.\nSaya membantu menjawab pertanyaan mengenai permohonan perbelanjaan, pembelian peralatan dan pembayaran subsidi berdasarkan manual CampusPlan.",
+        chips: [
+          { label: "Prosedur Permohonan Perbelanjaan", query: "Terangkan langkah, dokumen sokongan dan peraturan kelulusan perbelanjaan dalam CampusPlan." },
+          { label: "Pembelian Peralatan Pendidikan/Penyelidikan", query: "Terangkan prosedur, sebut harga dan pemeriksaan semasa membeli peralatan pendidikan atau penyelidikan." },
+          { label: "Pembayaran & Penjelasan Subsidi", query: "Ringkaskan peraturan pembayaran subsidi, penjelasan akaun dan dokumen diperlukan." }
+        ],
+        tooLong: "Sila masukkan soalan anda dalam had 1,000 aksara.",
+        netError: "Ralat rangkaian berlaku. Sila semak sambungan anda dan cuba lagi.",
+        emptyReply: "Tidak dapat memperoleh jawapan."
+      },
+      "kk-ru": {
+        speechLang: "ru-RU", dir: "ltr",
+        title: "AI Поддержки CampusPlan TPU", subtitle: "Оформление расходов, закупка оборудования, субсидии и инструкция CampusPlan",
+        ttsOn: "Озвучка ВКЛ", ttsOff: "Озвучка ВЫКЛ", clear: "Очистить",
+        placeholder: "Задайте вопрос об оформлении расходов, закупке оборудования, субсидиях или CampusPlan...", listening: "Говорите / Айтыңыз...",
+        welcome: "Здравствуйте! / Сәлеметсіз бе! Добро пожаловать в AI поддержки CampusPlan Токийского политехнического университета.\nЯ помогу с вопросами по оформлению расходов, закупке оборудования и выплате субсидий на основе руководств CampusPlan.",
+        chips: [
+          { label: "Оформление расходов", query: "Расскажите о шагах оформления заявки на расход в CampusPlan, документах и правилах согласования." },
+          { label: "Закупка оборудования", query: "Опишите порядок закупки учебного и исследовательского оборудования, сметы и приемки." },
+          { label: "Выплата и отчет по субсидиям", query: "Кратко изложите правила выплаты субсидий, отчетности и необходимых документов." }
+        ],
+        tooLong: "Пожалуйста, введите вопрос длиной не более 1000 символов.",
+        netError: "Ошибка сети. Проверьте подключение и повторите попытку.",
+        emptyReply: "Не удалось получить ответ."
+      },
+      "fr": {
+        speechLang: "fr-FR", dir: "ltr",
+        title: "IA Support Admin CampusPlan TPU", subtitle: "Demandes de dépenses, achats d'équipement, subventions et guide CampusPlan",
+        ttsOn: "Lecture ON", ttsOff: "Lecture OFF", clear: "Effacer",
+        placeholder: "Posez une question sur les dépenses, achats, subventions ou CampusPlan (max 1000 car.)...", listening: "Écoute en cours...",
+        welcome: "Bonjour ! Bienvenue sur l'IA Support Admin CampusPlan de l'Université Polytechnique de Tokyo.\nJe vous guide sur les demandes de dépenses, l'achat d'équipements et le paiement des subventions selon les manuels CampusPlan.",
+        chips: [
+          { label: "Procédure de demande de dépense", query: "Expliquez les étapes, pièces justificatives et règles d'approbation pour une dépense dans CampusPlan." },
+          { label: "Achat d'équipements", query: "Expliquez la procédure, les devis et la réception pour l'achat d'équipements pédagogiques ou de recherche." },
+          { label: "Paiement et justification des subventions", query: "Résumez les règles de paiement, de justification et les documents requis pour les subventions." }
+        ],
+        tooLong: "Veuillez saisir votre question en 1 000 caractères maximum.",
+        netError: "Une erreur réseau s'est produite. Veuillez vérifier votre connexion et réessayer.",
+        emptyReply: "Impossible d'obtenir une réponse."
+      },
+      "id": {
+        speechLang: "id-ID", dir: "ltr",
+        title: "AI Dukungan Admin CampusPlan TPU", subtitle: "Pengajuan pengeluaran, pembelian peralatan, subsidi & panduan CampusPlan",
+        ttsOn: "Suara ON", ttsOff: "Suara OFF", clear: "Hapus",
+        placeholder: "Tanyakan tentang pengajuan pengeluaran, pembelian peralatan, subsidi atau CampusPlan...", listening: "Mendengarkan...",
+        welcome: "Halo! Selamat datang di AI Dukungan Admin CampusPlan Universitas Politeknik Tokyo.\nSaya membantu menjawab prosedur pengajuan pengeluaran, pembelian peralatan, dan pembayaran subsidi berdasarkan panduan CampusPlan.",
+        chips: [
+          { label: "Prosedur Pengajuan Pengeluaran", query: "Jelaskan langkah, dokumen lampiran, dan aturan persetujuan pengeluaran di CampusPlan." },
+          { label: "Pembelian Peralatan Pendidikan/Riset", query: "Jelaskan prosedur, penawaran harga, dan pemeriksaan saat membeli peralatan pendidikan atau riset." },
+          { label: "Pembayaran & Pertanggungjawaban Subsidi", query: "Ringkas aturan pembayaran subsidi, pertanggungjawaban, dan dokumen yang diperlukan." }
+        ],
+        tooLong: "Harap masukkan pertanyaan maksimal 1.000 karakter.",
+        netError: "Terjadi kesalahan jaringan. Periksa koneksi Anda dan coba lagi.",
+        emptyReply: "Tidak dapat memperoleh respons."
+      },
+      "es": {
+        speechLang: "es-ES", dir: "ltr",
+        title: "IA de Soporte Admin CampusPlan TPU", subtitle: "Solicitudes de gasto, compra de equipos, subsidios y guía CampusPlan",
+        ttsOn: "Voz ON", ttsOff: "Voz OFF", clear: "Limpiar",
+        placeholder: "Pregunta sobre solicitudes de gasto, compra de equipos, subsidios o CampusPlan...", listening: "Escuchando...",
+        welcome: "¡Hola! Bienvenido a la IA de Soporte Admin CampusPlan de la Universidad Politécnica de Tokio.\nTe oriento sobre solicitudes de gasto, compra de equipos y pago de subsidios según los manuales de CampusPlan.",
+        chips: [
+          { label: "Trámite de solicitud de gasto", query: "Explica los pasos, documentos adjuntos y normas de aprobación para solicitudes de gasto en CampusPlan." },
+          { label: "Compra de equipos", query: "Explica el procedimiento, presupuestos y recepción para comprar equipos educativos o de investigación." },
+          { label: "Pago y liquidación de subsidios", query: "Resume las normas de pago, liquidación y documentación requerida para subsidios." }
+        ],
+        tooLong: "Por favor, escribe tu pregunta en un máximo de 1,000 caracteres.",
+        netError: "Ocurrió un error de red. Verifica tu conexión e inténtalo de nuevo.",
+        emptyReply: "No se pudo obtener una respuesta."
+      },
+      "bn": {
+        speechLang: "bn-BD", dir: "ltr",
+        title: "টোকিও পলিটেকনিক বিশ্ববিদ্যালয় CampusPlan AI", subtitle: "ব্যয় অনুমোদন, সরঞ্জাম ক্রয়, ভর্তুকি প্রদান ও CampusPlan গাইড",
+        ttsOn: "ভয়েস ON", ttsOff: "ভয়েস OFF", clear: "মুছে ফেলুন",
+        placeholder: "ব্যয় অনুমোদন, সরঞ্জাম ক্রয়, ভর্তুকি বা CampusPlan সম্পর্কে প্রশ্ন করুন (সর্বোচ্চ ১০০০ অক্ষর)...", listening: "শুনছি...",
+        welcome: "নমস্কার / আসসালামু আলাইকুম! টোকিও পলিটেকনিক বিশ্ববিদ্যালয় CampusPlan অ্যাডমিন AI-তে স্বাগতম।\nCampusPlan ম্যানুয়াল ও নিয়মের ভিত্তিতে ব্যয় অনুমোদন, সরঞ্জাম ক্রয় এবং ভর্তুকি প্রদানের তথ্য প্রদান করা হবে।",
+        chips: [
+          { label: "ব্যয় অনুমোদনের ধাপ ও নিয়ম", query: "CampusPlan-এ ব্যয় অনুমোদনের ধাপ, প্রয়োজনীয় কাগজপত্র এবং অনুমোদনের নিয়ম ব্যাখ্যা করুন।" },
+          { label: "শিক্ষা ও গবেষণা সরঞ্জাম ক্রয়", query: "শিক্ষা বা গবেষণা সরঞ্জাম কেনার প্রক্রিয়া, কোটেশন এবং যাচাই পদ্ধতি সম্পর্কে বলুন।" },
+          { label: "ভর্তুকি প্রদান ও হিসাব নিষ্পত্তি", query: "ভর্তুকি প্রদান, হিসাব নিষ্পত্তি এবং প্রয়োজনীয় কাগজপত্রের নিয়ম সংক্ষেপে বলুন।" }
+        ],
+        tooLong: "অনুগ্রহ করে ১,০০০ অক্ষরের মধ্যে আপনার প্রশ্নটি লিখুন।",
+        netError: "নেটওয়ার্ক ত্রুটি ঘটেছে। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+        emptyReply: "উত্তর পাওয়া যায়নি।"
+      },
+      "ar": {
+        speechLang: "ar-SA", dir: "rtl",
+        title: "الذكاء الاصطناعي لدعم CampusPlan بجامعة طوكيو بوليتكنيك", subtitle: "طلبات الصرف، شراء المعدات، دفع الإعانات ودليل CampusPlan",
+        ttsOn: "القراءة: تشغيل", ttsOff: "القراءة: إيقاف", clear: "مسح السجل",
+        placeholder: "اسأل عن طلبات الصرف، شراء المعدات، الإعانات أو CampusPlan (بحد أقصى 1000 حرف)...", listening: "جاري الاستماع...",
+        welcome: "مرحباً بك في مساعد دعم CampusPlan الإداري بجامعة طوكيو بوليتكنيك!\nأساعدك في إجراءات طلبات الصرف وشراء المعدات التعليمية والبحثية ودفع الإعانات استناداً إلى أدلة CampusPlan.",
+        chips: [
+          { label: "إجراءات وقواعد طلب الصرف", query: "يرجى توضيح خطوات طلب الصرف في CampusPlan والمستندات المطلوبة وقواعد الاعتماد." },
+          { label: "شراء المعدات التعليمية والبحثية", query: "يرجى توضيح إجراءات شراء المعدات وعروض الأسعار والفحص والاستلام." },
+          { label: "دفع وتسوية الإعانات", query: "لخص قواعد دفع الإعانات وتسويتها والمستندات اللازمة." }
+        ],
+        tooLong: "يرجى إدخال سؤالك في حدود 1000 حرف.",
+        netError: "حدث خطأ في الاتصال. يرجى التحقق من الشبكة والمحاولة مرة أخرى.",
+        emptyReply: "تعذر الحصول على رد."
+      }
+    };
+
+    let currentLang = "ja";
+    let isTTSEnabled = false;
+    let recognition = null;
+    let isRecording = false;
+
+    // 1. 起動時の初期表示・言語復元
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedLang = localStorage.getItem("chat_lang");
+      if (savedLang && I18N[savedLang]) {
+        currentLang = savedLang;
+        document.getElementById("lang-select").value = savedLang;
+      }
+      applyLanguageUI(currentLang);
+      appendBotMessage(I18N[currentLang].welcome);
+      initSpeechRecognition();
+    });
+
+    function changeLanguage(lang) {
+      if (!I18N[lang]) return;
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (isRecording && recognition) recognition.stop();
+
+      currentLang = lang;
+      localStorage.setItem("chat_lang", lang);
+      applyLanguageUI(lang);
+
+      if (recognition) {
+        recognition.lang = I18N[lang].speechLang;
+      }
+
+      const box = document.getElementById("chat-box");
+      if (box.children.length === 1) {
+        box.innerHTML = "";
+        appendBotMessage(I18N[lang].welcome);
+      }
+    }
+
+    function applyLanguageUI(lang) {
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = t.title;
+      document.getElementById("ui-title").textContent = t.title;
+      document.getElementById("ui-subtitle").textContent = t.subtitle;
+      document.getElementById("clear-btn").textContent = t.clear;
+
+      const ttsBtn = document.getElementById("tts-toggle");
+      ttsBtn.innerHTML = (isTTSEnabled ? SVG_VOL_ON : SVG_VOL_OFF) + " " + (isTTSEnabled ? t.ttsOn : t.ttsOff);
+
+      const input = document.getElementById("msg-input");
+      input.placeholder = t.placeholder;
+      input.dir = t.dir || "ltr";
+
+      t.chips.forEach((chip, idx) => {
+        const el = document.getElementById("chip-" + idx);
+        if (el) {
+          el.textContent = chip.label;
+          el.dir = t.dir || "ltr";
+        }
+      });
+    }
+
+    function clearChat() {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (isRecording && recognition) recognition.stop();
+      const box = document.getElementById("chat-box");
+      box.innerHTML = "";
+      document.getElementById("quick-chips").style.display = "flex";
+      appendBotMessage(I18N[currentLang].welcome);
+    }
+
+    // 2. Web Speech API（音声入力・音声出力）
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        document.getElementById("mic-btn").style.display = "none";
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = I18N[currentLang].speechLang;
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        document.getElementById("mic-btn").classList.add("recording");
+        document.getElementById("msg-input").placeholder = I18N[currentLang].listening;
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const input = document.getElementById("msg-input");
+        input.value = transcript.slice(0, MAX_MESSAGE_LENGTH);
+        autoResize(input);
+      };
+
+      recognition.onerror = () => stopRecordingUI();
+      recognition.onend = () => stopRecordingUI();
+    }
+
+    function toggleVoiceInput() {
+      if (!recognition) return;
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        recognition.lang = I18N[currentLang].speechLang;
+        const input = document.getElementById("msg-input");
+        input.value = "";
+        autoResize(input);
+        try {
+          recognition.start();
+        } catch (e) {
+          stopRecordingUI();
+        }
+      }
+    }
+
+    function stopRecordingUI() {
+      isRecording = false;
+      document.getElementById("mic-btn").classList.remove("recording");
+      document.getElementById("msg-input").placeholder = I18N[currentLang].placeholder;
+    }
+
+    function toggleTTS() {
+      isTTSEnabled = !isTTSEnabled;
+      const btn = document.getElementById("tts-toggle");
+      const t = I18N[currentLang];
+
+      if (isTTSEnabled) {
+        btn.innerHTML = SVG_VOL_ON + " " + t.ttsOn;
+        btn.classList.add("active");
+        if ("speechSynthesis" in window) {
+          const unlock = new SpeechSynthesisUtterance("");
+          window.speechSynthesis.speak(unlock);
+        }
+      } else {
+        btn.innerHTML = SVG_VOL_OFF + " " + t.ttsOff;
+        btn.classList.remove("active");
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakText(text) {
+      if (!isTTSEnabled || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const cleanText = text.replace(/[#*`\-_>]/g, "");
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = I18N[currentLang].speechLang;
+      utterance.rate = 1.05;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 3. UI操作・メッセージ送受信
+    function autoResize(textarea) {
+      textarea.style.height = "auto";
+      textarea.style.height = Math.min(textarea.scrollHeight, 110) + "px";
+    }
+
+    function handleKeyDown(e) {
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if (!isMobile && e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function sendQuick(chipIndex) {
+      const chip = I18N[currentLang].chips[chipIndex];
+      if (!chip) return;
+      const input = document.getElementById("msg-input");
+      input.value = chip.query;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      if (isRecording && recognition) recognition.stop();
+
+      const input = document.getElementById("msg-input");
+      const sendBtn = document.getElementById("send-btn");
+      const text = input.value.trim();
+      const t = I18N[currentLang];
+
+      if (!text) return;
+      if (text.length > MAX_MESSAGE_LENGTH) {
+        alert(t.tooLong);
+        return;
+      }
+
+      document.getElementById("quick-chips").style.display = "none";
+
+      appendUserMessage(text);
+      input.value = "";
+      input.style.height = "auto";
+      sendBtn.disabled = true;
+
+      const loadingEl = appendLoadingBubble();
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            message: text,
+            lang: currentLang
+          })
+        });
+
+        const data = await res.json();
+        loadingEl.remove();
+
+        const reply = data.reply || t.emptyReply;
+        appendBotMessage(reply);
+
+        if (data.status === "success") {
+          speakText(reply);
+        }
+
+      } catch (err) {
+        loadingEl.remove();
+        appendBotMessage(t.netError);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function getCurrentTime() {
+      const now = new Date();
+      return now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
+    }
+
+    function appendUserMessage(text) {
+      const box = document.getElementById("chat-box");
+      const wrapper = document.createElement("div");
+      wrapper.className = "msg-wrapper user";
+      const dir = I18N[currentLang].dir || "ltr";
+      wrapper.innerHTML = `
+        <div class="msg-bubble" dir="${dir}">${escapeHtml(text)}</div>
+        <div class="msg-time">${getCurrentTime()}</div>
+      `;
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendBotMessage(text) {
+      const box = document.getElementById("chat-box");
+      const wrapper = document.createElement("div");
+      wrapper.className = "msg-wrapper bot";
+      const dir = I18N[currentLang].dir || "ltr";
+      wrapper.innerHTML = `
+        <div class="msg-bubble" dir="${dir}">${formatBotText(text)}</div>
+        <div class="msg-time">${getCurrentTime()}</div>
+      `;
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendLoadingBubble() {
+      const box = document.getElementById("chat-box");
+      const wrapper = document.createElement("div");
+      wrapper.className = "msg-wrapper bot";
+      wrapper.innerHTML = `
+        <div class="msg-bubble">
+          <div class="typing"><span></span><span></span><span></span></div>
+        </div>
+      `;
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+      return wrapper;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatBotText(str) {
+      let safe = escapeHtml(str);
+      safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/\n/g, "<br>");
+      return safe;
+    }
+  </script>
+</body>
+</html>
