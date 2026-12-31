@@ -397,8 +397,9 @@
 
  <script>
  // ▼ 実際の運用環境に合わせて設定してください
- const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzJx12qBJxxyhGMmxsWHMUlGaWTINlObHIpfAbyivtHZUqBVaHSPdnObphv-b438pVICg/exec";
+ const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxFr2cFJotYYf3wndxVYOFX0rpfafElWlkPTbfyv_RozkZk3Po9Gm0j0NDz_yDIE5cdIA/exec";
  const MAX_MESSAGE_LENGTH = 1000;
+ const MAX_HISTORY_ITEMS = 6; // 直近3往復分
  const REQUIRE_EMAIL_AUTH_UI = true; // GAS側の ENABLE_EMAIL_AUTH と合わせる
 
  const SVG_VOL_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
@@ -432,7 +433,7 @@
  { label: "教育研究设备采购", query: "请说明购买教育研究仪器或设备的办理流程、报价与验收要求。" },
  { label: "补助金支付与结算", query: "请总结补助金支付手续、报销结算及所需文件的相关规定。" }
  ],
- tooLong: "请输入1000字以内的问题。",
+ tooLong: "请输入1,000字以内的问题。",
  netError: "发生通信错误，请检查网络连接后重试。",
  emptyReply: "未能获取回复。"
  },
@@ -447,7 +448,7 @@
  { label: "教育研究設備採購", query: "請說明購買教育研究儀器或設備的辦理流程、報價與驗收要求。" },
  { label: "補助金支付與核銷", query: "請總結補助金支付手續、經費核銷及所需文件的相關規定。" }
  ],
- tooLong: "請輸入1000字以內的問題。",
+ tooLong: "請輸入1,000字以內的問題。",
  netError: "發生通訊錯誤，請檢查網路連線後再試。",
  emptyReply: "未能取得回覆。"
  },
@@ -669,6 +670,7 @@
  let isRecording = false;
  let authEmail = "";
  let authToken = "";
+ let chatHistory = []; // { role: "user" | "model", text: string }
 
  // 1. 起動時の初期表示・言語復元・認証状態チェック
  window.addEventListener("DOMContentLoaded", () => {
@@ -750,7 +752,7 @@
  btn.disabled = true;
  setAuthStatus("認証を確認しています...", "ok");
  try {
- const data = await postGasApi({ action: "verify_code", email, code });
+ const data = await postGasApi({ action: "verify_code", email, code, lang: currentLang });
  if (data.status === "verified" && data.authToken) {
  authEmail = email;
  authToken = data.authToken;
@@ -835,6 +837,7 @@
  function clearChat() {
  if (window.speechSynthesis) window.speechSynthesis.cancel();
  if (isRecording && recognition) recognition.stop();
+ chatHistory = [];
  const box = document.getElementById("chat-box");
  box.innerHTML = "";
  document.getElementById("quick-chips").style.display = "flex";
@@ -979,7 +982,8 @@
  message: text,
  lang: currentLang,
  email: authEmail,
- authToken: authToken
+ authToken: authToken,
+ history: chatHistory.slice(-MAX_HISTORY_ITEMS)
  });
  loadingEl.remove();
 
@@ -994,6 +998,9 @@
  appendBotMessage(reply);
 
  if (data.status === "success") {
+ chatHistory.push({ role: "user", text: text });
+ chatHistory.push({ role: "model", text: reply });
+ chatHistory = chatHistory.slice(-MAX_HISTORY_ITEMS);
  speakText(reply);
  }
 
@@ -1065,3 +1072,4 @@
  </script>
 </body>
 </html>
+
